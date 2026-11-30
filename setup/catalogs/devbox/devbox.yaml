@@ -78,7 +78,7 @@ spec:
     type: STRING
     documentation: the agent-substrate chart version (oci://ghcr.io/pluralsh/charts), when substrate is on
     optional: true
-    default: "0.1.0"
+    default: "0.1.1"
   - name: existingCnpg
     type: BOOL
     documentation: |

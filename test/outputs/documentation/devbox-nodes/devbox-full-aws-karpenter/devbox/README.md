@@ -88,7 +88,7 @@ operator's version.
 ## Agent Substrate
 
 The `agent-substrate` service installs the [agent-substrate chart](https://github.com/pluralsh/console/tree/master/charts/agent-substrate)
-(`0.1.0`, release `ate`) in `ate-system`, with values in
+(`0.1.1`, release `ate`) in `ate-system`, with values in
 `helm/agent-substrate/devbox-full-aws-karpenter/agent-substrate.yaml.liquid`. Its devbox preset wires Substrate's egress
 and router to the deployment operator's `devbox-gateway` and makes the operator's ServiceAccount
 (`plrl-deploy-operator/deployment-operator`) a Substrate owner, so it can create atespaces. The operator mints its

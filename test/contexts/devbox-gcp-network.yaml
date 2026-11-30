@@ -16,5 +16,5 @@ instanceDisk: 20Gi
 workerCpu: "14"
 workerMemory: 56Gi
 substrate: true
-substrateVersion: "0.1.0"
+substrateVersion: "0.1.1"
 existingCnpg: true

@@ -25,5 +25,5 @@ workerMemory: 112Gi
 diskSize: "2560"
 spareInstances: "1"
 substrate: true
-substrateVersion: "0.1.0"
+substrateVersion: "0.1.1"
 azureBlobPluginTag: "0.3.0"

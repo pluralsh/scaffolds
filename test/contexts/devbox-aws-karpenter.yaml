@@ -27,4 +27,4 @@ workerMemory: 56Gi
 diskSize: "880"
 spareInstances: "2"
 substrate: true
-substrateVersion: "0.1.0"
+substrateVersion: "0.1.1"

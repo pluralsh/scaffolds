@@ -105,7 +105,7 @@ spec:
     name: infra
     namespace: infra
   helm:
-    version: "{{ context.substrateVersion | default: '0.1.0' }}"
+    version: "{{ context.substrateVersion | default: '0.1.1' }}"
     chart: agent-substrate
     release: ate
     url: oci://ghcr.io/pluralsh/charts
