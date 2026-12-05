@@ -36,16 +36,6 @@ variable "enable_nap" {
   description = "turn on node auto-provisioning for the cluster, without AKS's default NodePools; off if NAP already runs there"
 }
 
-variable "sandbox_class" {
-  type    = string
-  default = "gvisor"
-
-  validation {
-    condition     = contains(["gvisor", "microvm"], var.sandbox_class)
-    error_message = "sandbox_class must be gvisor or microvm."
-  }
-}
-
 variable "vm_size" {
   type    = string
   default = "Standard_D16s_v5"
@@ -64,7 +54,7 @@ variable "zones" {
 
 variable "boot_disk_size" {
   type    = number
-  default = 100
+  default = 250
 }
 
 variable "max_nodes" {
@@ -75,6 +65,6 @@ variable "max_nodes" {
 
 variable "install_substrate" {
   type        = bool
-  default     = false
+  default     = true
   description = "create Agent Substrate's snapshot storage and the workload identities of ate-api-server and atelet"
 }

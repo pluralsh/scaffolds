@@ -4,6 +4,14 @@ data "google_container_cluster" "cluster" {
   name     = local.cluster_context.cluster_name
   project  = local.cluster_context.project_id
   location = local.cluster_context.region
+
+  lifecycle {
+    # Agent Substrate issues every workload certificate through pod certificates, which GKE serves from 1.37.
+    postcondition {
+      condition     = try(tonumber(regex("^1\\.(\\d+)", self.master_version)[0]) >= 37, true)
+      error_message = "Cluster ${local.cluster_context.cluster_name} runs Kubernetes ${self.master_version}; devboxes need 1.37 or newer, where Agent Substrate's pod certificates are served."
+    }
+  }
 }
 
 check "volume_snapshots" {

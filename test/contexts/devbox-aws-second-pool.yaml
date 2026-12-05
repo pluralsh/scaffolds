@@ -1,13 +1,11 @@
-cluster: devbox-full-aws-karpenter
+cluster: devbox-aws-karpenter
 cloud: aws
 region: us-east-2
-pool: team-gvisor
-sandboxClass: gvisor
-awsProvisioner: karpenter
+pool: team-two
 installKarpenter: false
 maxCpu: "500"
-instanceTypes: c8id.4xlarge
-diskMode: local
+instanceTypes: c8i.4xlarge
+diskMode: network
 bootDiskSize: "250"
 minNodes: "1"
 maxNodes: "5"
@@ -19,7 +17,7 @@ instanceCpu: "2"
 instanceMemory: 4Gi
 instanceDisk: 20Gi
 workerCpu: "14"
-workerMemory: 56Gi
-diskSize: "880"
+workerMemory: 24Gi
 spareInstances: "1"
 substrate: false
+dataDiskSize: "300"

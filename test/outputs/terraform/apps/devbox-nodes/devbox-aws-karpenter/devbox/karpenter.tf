@@ -2,10 +2,10 @@ data "aws_caller_identity" "current" {}
 
 data "aws_partition" "current" {}
 
-# Every Karpenter pool gets its own node role and access entry. The controller's IAM, pod identity and interruption
-# queue exist once per cluster, in the stack of the pool that installs Karpenter.
+# Every devbox pool gets its own node role and access entry. The controller's IAM, pod identity and interruption
+# queue exist once per cluster, in the stack of the pool that installs Karpenter. Karpenter is the only provisioner on
+# AWS: EKS managed node groups drop the launch template's nested virtualization CPU option, which microVMs need.
 module "karpenter" {
-  count   = var.provisioner == "karpenter" ? 1 : 0
   source  = "terraform-aws-modules/eks/aws//modules/karpenter"
   version = "~> 20.37"
 
@@ -40,4 +40,10 @@ module "karpenter" {
   node_iam_role_additional_policies = {
     AmazonSSMManagedInstanceCore = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
   }
+}
+
+# Stacks from before managed node groups were dropped held the module behind a count.
+moved {
+  from = module.karpenter[0]
+  to   = module.karpenter
 }

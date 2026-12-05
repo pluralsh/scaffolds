@@ -1,0 +1,61 @@
+
+
+
+
+
+
+
+
+apiVersion: deployments.plural.sh/v1alpha1
+kind: InfrastructureStack
+metadata:
+  name: devbox-nodes-devbox-aws-karpenter-team-two
+  namespace: apps
+spec:
+
+  detach: false
+  type: TERRAFORM
+  approval: true
+  manageState: true
+  actor: console@plural.sh
+  git:
+    ref: main
+    folder: terraform/apps/devbox-nodes/devbox-aws-karpenter/team-two
+  repositoryRef:
+    name: infra
+    namespace: infra
+  
+  clusterRef:
+    name: mgmt
+    namespace: infra
+
+
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: devbox-nodes-devbox-aws-karpenter-team-two
+  namespace: apps
+spec:
+
+  name: devbox-nodes-team-two
+  # Shared by every devbox pool on the cluster; each pool's resources carry its name.
+  namespace: devbox-nodes
+  git:
+    folder: services/devbox-nodes/devbox-aws-karpenter/team-two
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+
+  imports:
+  - stackRef:
+      name: devbox-nodes-devbox-aws-karpenter-team-two
+      namespace: apps
+  configuration:
+    stackName: devbox-nodes-devbox-aws-karpenter-team-two
+    pool: team-two
+    diskModel: "Elastic Block Store"
+    diskPrepImage: ghcr.io/pluralsh/agent-harness-base:0.6.76
+  cluster: devbox-aws-karpenter

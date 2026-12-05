@@ -7,14 +7,17 @@ spec:
   icon: https://docs.plural.sh/favicon-128.png
   identifier: mgmt
   documentation: |
-    Sets up a Plural devbox end to end: a dedicated, autoscaled node pool (as in devbox-nodes), Agent Substrate with
-    its snapshot storage and workload identities, and a DevboxRunner whose autoscaled Substrate workers run one per
-    node on it. The cluster needs Kubernetes 1.34+ with the ClusterTrustBundle and PodCertificateRequest APIs, and a
+    Sets up a Plural devbox end to end: a dedicated, autoscaled node pool with /var/lib/ate on fast local or attached
+    disk, Agent Substrate with its snapshot storage and workload identities (optional, for further pools on a cluster
+    that already runs it), and a DevboxRunner whose autoscaled Substrate workers run one per node on it. Devboxes run
+    as microVMs, so the nodes need nested virtualization, and each devbox's home is its own cloud disk attached as a
+    block device. On AWS the pool is provisioned with Karpenter, on GCP with a GKE node pool, on Azure with node
+    auto-provisioning (managed Karpenter) or AKS node pools. The cluster needs Kubernetes 1.37 or newer, and a
     deployment operator with devbox support.
   creates:
     git:
-      ref: substrate-setup
-      folder: catalogs/devbox/devbox-nodes
+      ref: main
+      folder: catalogs/devbox/devbox
     templates:
     - source: README.md
       destination: "documentation/devbox-nodes/{{ context.cluster }}/{{ context.pool }}/README.md"
@@ -22,7 +25,7 @@ spec:
     - source: helm
       destination: "helm/karpenter/{{ context.cluster }}"
       external: true
-      condition: (context.installKarpenter == true or context.installKarpenter == "true") and context.awsProvisioner == "karpenter"
+      condition: context.cloud == "aws" and (context.installKarpenter == true or context.installKarpenter == "true")
     - source: services
       destination: "services/devbox-nodes/{{ context.cluster }}/{{ context.pool }}"
       external: true
@@ -36,7 +39,7 @@ spec:
     - source: runner/devbox-runner.yaml.liquid
       destination: "services/devbox-nodes/{{ context.cluster }}/{{ context.pool }}/devbox-runner.yaml"
       external: true
-    - source: devbox-nodes.yaml.liquid
+    - source: devbox.yaml.liquid
       destination: "bootstrap/apps/devbox-nodes/{{ context.cluster }}/{{ context.pool }}.yaml"
       external: true
   repositoryRef:
@@ -47,7 +50,7 @@ spec:
     name: plural # you'll need to add this ScmConnection manually before this is functional
   title: "Devbox {{ context.runnerName }} ({{ context.cluster }}, {{ context.cloud }})"
   message: |
-    Sets up the {{ context.runnerName }} DevboxRunner ({{ context.agent }}) on {{ context.cluster }} and the {{ context.pool }} node pool it runs on ({{ context.cloud }}{% if context.cloud == 'aws' %}, {{ context.awsProvisioner }}{% elsif context.cloud == 'azure' %}, {{ context.azureProvisioner | default: 'nap' }}{% endif %}) for {{ context.sandboxClass }} sandboxes on {{ context.instanceTypes }}, with /var/lib/ate on {{ context.diskMode }} disk.{% if context.substrate == true or context.substrate == "true" %} Installs Agent Substrate (chart {{ context.substrateVersion }}) in ate-system with its snapshot storage.{% endif %}
+    Sets up the {{ context.runnerName }} DevboxRunner ({{ context.agent }}) on {{ context.cluster }} and the {{ context.pool }} node pool it runs on ({{ context.cloud }}{% if context.cloud == 'aws' %}, karpenter{% elsif context.cloud == 'azure' %}, {{ context.azureProvisioner | default: 'nap' }}{% endif %}) for microVM sandboxes on {{ context.instanceTypes }}, with /var/lib/ate on {{ context.diskMode }} disk.{% if context.substrate == true or context.substrate == "true" %} Installs Agent Substrate (chart {{ context.substrateVersion }}) in ate-system with its snapshot storage.{% endif %}
 
     Plural Service: mgmt/apps
   configuration:
@@ -68,9 +71,11 @@ spec:
     documentation: |
       install Agent Substrate in ate-system: its snapshot bucket (S3, GCS or Azure Blob), the workload identities of
       ate-api-server and atelet, and the agent-substrate chart wired to the deployment operator's devbox gateway, with
-      its block driver on for devbox homes (one cloud disk each). On EKS it also installs the snapshot-controller
-      add-on, whose VolumeSnapshots homes need (GKE and AKS serve them already), and warns if the EBS CSI driver add-on
-      is missing.
+      the microvm SandboxConfig, the asset staging Job that puts its assets in the snapshot bucket, and its block
+      driver on for devbox homes (one cloud disk each). On EKS it also installs the snapshot-controller add-on, whose
+      VolumeSnapshots homes need (GKE and AKS serve them already), and warns if the EBS CSI driver add-on is missing.
+      Every EKS pool's stack also warns if that add-on doesn't set node.tolerateAllTaints, which its node plugin needs
+      to mount homes on the tainted devbox nodes.
       On by default. Substrate runs once per cluster, so turn it off if it already does, e.g. from another devbox
       pool; that setup's stack keeps its snapshot storage. Substrate needs pod certificates, which
       EKS, GKE and AKS only serve from Kubernetes 1.37, so the cluster must run 1.37 or later.
@@ -104,33 +109,10 @@ spec:
     default: devbox
     validation:
       regex: '^[a-z]([-a-z0-9]{0,30}[a-z0-9])?$'
-  - name: sandboxClass
-    type: ENUM
-    documentation: |
-      the Substrate sandbox class these nodes run. microvm needs nested virtualization: on AWS only Karpenter
-      can enable it (*7i/*8i, i7i, x8i), on GCP use Intel machines (n2, c3, c4, n4), on Azure Dv5/Ev5/Lsv3.
-    values:
-    - gvisor
-    - microvm
   - name: region
     type: STRING
     documentation: the AWS region of the target EKS cluster
     optional: true
-    condition:
-      field: cloud
-      operation: EQ
-      value: aws
-  - name: awsProvisioner
-    type: ENUM
-    documentation: |
-      how AWS nodes are provisioned. Karpenter (the default) launches each node in the zone its worker needs and
-      enables nested virtualization, so the pool can also run microvm sandboxes; managed node groups (one per zone,
-      sized by the cluster autoscaler) only run gvisor.
-    optional: true
-    default: karpenter
-    values:
-    - karpenter
-    - managed-node-group
     condition:
       field: cloud
       operation: EQ
@@ -140,22 +122,23 @@ spec:
     documentation: |
       install Karpenter (controller IAM, interruption queue and the Helm chart) once per cluster, with the first
       Karpenter pool. On by default; turn it off for further pools, or if the cluster already runs Karpenter; its
-      controller must then be allowed to pass the node roles named <cluster>-devbox-<pool>, as the one installed here is
+      controller must then be allowed to pass the node roles named <cluster>-devbox-<pool> and run with the
+      NodeOverlay feature gate (settings.featureGates.nodeOverlay), as the one installed here is
     optional: true
     default: "true"
     condition:
-      field: awsProvisioner
+      field: cloud
       operation: EQ
-      value: karpenter
+      value: aws
   - name: karpenterVersion
     type: STRING
     documentation: the Karpenter chart version to install, 1.13+ is needed for nested virtualization
     optional: true
     default: "1.13.0"
     condition:
-      field: awsProvisioner
+      field: cloud
       operation: EQ
-      value: karpenter
+      value: aws
   - name: azureProvisioner
     type: ENUM
     documentation: |
@@ -200,9 +183,10 @@ spec:
   - name: instanceTypes
     type: STRING
     documentation: |
-      the machine type. AWS takes a comma-separated list, e.g. c8id.4xlarge,m8id.4xlarge (local NVMe) or
-      c8i.4xlarge (network disk); with Karpenter they must support nested virtualization (*7i/*8i, i7i, x8i). GCP takes one machine type, e.g. c3-standard-22-lssd or n2-standard-16. Azure
-      takes one VM size, e.g. Standard_L16s_v3 (local NVMe) or Standard_D16s_v5.
+      the machine type, which must support nested virtualization for microVMs. AWS takes a comma-separated list of
+      *7i/*8i, i7i or x8i types, e.g. c8id.4xlarge,m8id.4xlarge (local NVMe) or c8i.4xlarge (network disk). GCP takes
+      one Intel machine type (n2, c3, c4, n4), e.g. c3-standard-22-lssd or n2-standard-16. Azure takes one Dv5, Ev5 or
+      Lsv3 VM size, e.g. Standard_L16s_v3 (local NVMe) or Standard_D16s_v5.
   - name: diskMode
     type: ENUM
     documentation: |
@@ -236,14 +220,14 @@ spec:
   - name: minNodes
     type: STRING
     documentation: |
-      the minimum node count, also the runner's minimum worker count (Karpenter, node auto-provisioning, EKS managed node
-      groups and AKS node pools ignore it for nodes: their zones start empty and grow with the runner's workers)
+      the minimum node count, also the runner's minimum worker count (Karpenter, node auto-provisioning and AKS node
+      pools ignore it for nodes: their zones start empty and grow with the runner's workers)
     default: "1"
   - name: maxNodes
     type: STRING
     documentation: |
-      the maximum node count, also the runner's maximum worker count (per zone for EKS managed node groups and AKS node
-      pools; Karpenter and node auto-provisioning ignore it for nodes and are capped by maxCpu)
+      the maximum node count, also the runner's maximum worker count (per zone for AKS node pools; Karpenter and node
+      auto-provisioning ignore it for nodes and are capped by maxCpu)
     default: "10"
   - name: runnerName
     type: STRING
