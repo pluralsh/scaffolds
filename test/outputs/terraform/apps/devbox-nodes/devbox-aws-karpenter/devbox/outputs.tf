@@ -19,7 +19,7 @@ output "node_security_group_ids" {
 }
 
 output "interruption_queue" {
-  value = try(module.karpenter[0].queue_name, "")
+  value = try(module.karpenter.queue_name, "")
 }
 
 output "substrate_snapshot_location" {

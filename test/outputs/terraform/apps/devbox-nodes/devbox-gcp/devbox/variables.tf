@@ -8,16 +8,6 @@ variable "pool" {
   default = "devbox"
 }
 
-variable "sandbox_class" {
-  type    = string
-  default = "microvm"
-
-  validation {
-    condition     = contains(["gvisor", "microvm"], var.sandbox_class)
-    error_message = "sandbox_class must be gvisor or microvm."
-  }
-}
-
 variable "machine_type" {
   type    = string
   default = "n2-standard-16"
@@ -64,6 +54,6 @@ variable "max_nodes" {
 
 variable "install_substrate" {
   type        = bool
-  default     = false
+  default     = true
   description = "create Agent Substrate's snapshot storage and the workload identities of ate-api-server and atelet"
 }

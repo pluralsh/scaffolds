@@ -17,6 +17,10 @@ rules:
 - apiGroups: [""]
   resources: ["pods"]
   verbs: ["list", "delete"]
+# --block-slots=auto sizes the node's block slots from its CSI attach limit
+- apiGroups: ["storage.k8s.io"]
+  resources: ["csinodes"]
+  verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -33,7 +37,8 @@ subjects:
 ---
 # devbox-disk-prep ships in the agent-harness base image. On a node's first boot it formats the disks whose model
 # matches DISK_MODEL (RAID0 when there are several) as XFS, mounts them at /var/lib/ate and lifts the
-# plural.sh/devbox-disk startup taint. Afterwards it only reassembles and remounts.
+# plural.sh/devbox-disk startup taint. Afterwards it only reassembles and remounts. --block-slots=auto also sets up
+# the block volume slots that devbox homes in Block volume mode need on the node.
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
@@ -63,7 +68,7 @@ spec:
       containers:
       - name: disk-prep
         image: {{ configuration.diskPrepImage }}
-        command: ["/devbox-disk-prep"]
+        command: ["/devbox-disk-prep", "--block-slots=auto"]
         env:
         - name: NODE_NAME
           valueFrom:
