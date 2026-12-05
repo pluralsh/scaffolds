@@ -1,7 +1,6 @@
-cluster: devbox-full-gcp
+cluster: devbox-gcp-network
 cloud: gcp
 pool: devbox
-sandboxClass: gvisor
 instanceTypes: n2-standard-16
 diskMode: network
 bootDiskSize: "250"

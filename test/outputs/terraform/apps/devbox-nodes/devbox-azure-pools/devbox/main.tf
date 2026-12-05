@@ -14,10 +14,19 @@ locals {
 data "azurerm_kubernetes_cluster" "cluster" {
   name                = local.cluster_name
   resource_group_name = local.resource_group_name
+
+  lifecycle {
+    # Agent Substrate issues every workload certificate through pod certificates, which AKS serves from 1.37.
+    postcondition {
+      condition     = try(tonumber(regex("^1\\.(\\d+)", self.current_kubernetes_version)[0]) >= 37, true)
+      error_message = "Cluster ${local.cluster_name} runs Kubernetes ${self.current_kubernetes_version}; devboxes need 1.37 or newer, where Agent Substrate's pod certificates are served."
+    }
+  }
 }
 
 # With provisioner node-pools, one node pool per zone: a pool spanning zones is one scale set that picks zones itself,
 # and the cluster autoscaler isn't zone-aware, so a worker pinned to its homes' zone could wait on a node in another.
+# Azure has no nested virtualization switch, which microVMs need: the VM size brings it (Dv5, Ev5, Lsv3).
 resource "azurerm_kubernetes_cluster_node_pool" "devbox" {
   for_each              = var.provisioner == "node-pools" ? toset(var.zones) : toset([])
   name                  = "${local.node_pool_prefix}${each.key}"
@@ -41,7 +50,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "devbox" {
   }
 
   node_taints = [
-    "ate.dev/sandboxClass=${var.sandbox_class}:NoSchedule",
+    "ate.dev/sandboxClass=microvm:NoSchedule",
     "plural.sh/devbox-disk=pending:NoSchedule",
   ]
 

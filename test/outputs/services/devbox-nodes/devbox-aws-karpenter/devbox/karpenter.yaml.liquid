@@ -21,7 +21,7 @@ spec:
   - id: {{ securityGroup }}
 {% endfor %}
 
-  # Lets the pool run microvm sandboxes as well as gvisor; it needs instance types that support it.
+  # microVM sandboxes run on KVM inside the node; it needs instance types that support it (*7i/*8i, i7i, x8i).
   cpuOptions:
     nestedVirtualization: enabled
   metadataOptions:
@@ -31,7 +31,7 @@ spec:
   blockDeviceMappings:
   - deviceName: /dev/xvda
     ebs:
-      volumeSize: 100Gi
+      volumeSize: 250Gi
       volumeType: gp3
       encrypted: true
       deleteOnTermination: true

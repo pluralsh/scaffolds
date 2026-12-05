@@ -7,7 +7,8 @@ locals {
 }
 
 resource "google_container_node_pool" "devbox" {
-  name     = "${var.pool}-${var.sandbox_class}"
+  # the -microvm suffix keeps the name of pools made when the sandbox class was a choice
+  name     = "${var.pool}-microvm"
   project  = local.cluster_context.project_id
   location = local.cluster_context.region
   cluster  = local.cluster_context.cluster_name
@@ -43,7 +44,7 @@ resource "google_container_node_pool" "devbox" {
 
     taint {
       key    = "ate.dev/sandboxClass"
-      value  = var.sandbox_class
+      value  = "microvm"
       effect = "NO_SCHEDULE"
     }
 
@@ -60,12 +61,10 @@ resource "google_container_node_pool" "devbox" {
       }
     }
 
-    dynamic "advanced_machine_features" {
-      for_each = var.sandbox_class == "microvm" ? [1] : []
-      content {
-        threads_per_core             = 0
-        enable_nested_virtualization = true
-      }
+    # microVM sandboxes run on KVM inside the node, which needs nested virtualization (Intel machine types only).
+    advanced_machine_features {
+      threads_per_core             = 0
+      enable_nested_virtualization = true
     }
 
     workload_metadata_config {

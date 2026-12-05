@@ -7,6 +7,8 @@
 
 
 
+
+
 apiVersion: deployments.plural.sh/v1alpha1
 kind: InfrastructureStack
 metadata:
@@ -35,6 +37,39 @@ spec:
 apiVersion: deployments.plural.sh/v1alpha1
 kind: ServiceDeployment
 metadata:
+  name: agent-substrate-devbox-gcp
+  namespace: apps
+spec:
+
+  name: agent-substrate
+  # The Substrate binaries default every in-cluster address and SPIFFE ID to ate-system, so the chart only renders there.
+  namespace: ate-system
+  git:
+    folder: helm/agent-substrate/devbox-gcp
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    version: "0.1.1"
+    chart: agent-substrate
+    release: ate
+    url: oci://ghcr.io/pluralsh/charts
+    valuesFiles:
+    - agent-substrate.yaml.liquid
+  imports:
+  - stackRef:
+      name: devbox-nodes-devbox-gcp-devbox
+      namespace: apps
+  configuration:
+    stackName: devbox-nodes-devbox-gcp-devbox
+  cluster: devbox-gcp
+
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
   name: devbox-nodes-devbox-gcp-devbox
   namespace: apps
 spec:
@@ -49,6 +84,13 @@ spec:
     kind: GitRepository
     name: infra
     namespace: infra
+
+  dependencies:
+
+
+  # The DevboxRunner needs Substrate's WorkerPool API.
+  - name: agent-substrate
+
 
   imports:
   - stackRef:
