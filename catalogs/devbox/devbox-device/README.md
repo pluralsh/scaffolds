@@ -1,22 +1,22 @@
-# Devbox device project devboxes
+# Devbox device project {{ context.project }}
 
 Devboxes on your own devices: a laptop, a workstation or a small server running a single-node k3s cluster. This
 setup creates:
 
-- `bootstrap/apps/devbox/devboxes/project.yaml`: project `devboxes`, with agent workloads
-  allowed, which devbox runners are.
-- `bootstrap/apps/devbox/devboxes/substrate.yaml`: global service `devbox-substrate-devboxes`,
-  which deploys Agent Substrate to every device in the project.
-- `bootstrap/apps/devbox/devboxes/runner.yaml`: global service `devbox-runner-devboxes`,
-  which deploys each device's default devbox runner.
-- `helm/devbox/devboxes/`: their Helm values.
+- `bootstrap/apps/devbox-device/{{ context.project }}/project.yaml`: project `{{ context.project }}`, with agent
+  workloads allowed, which devbox runners are.
+- `bootstrap/apps/devbox-device/{{ context.project }}/substrate.yaml`: global service
+  `devbox-substrate-{{ context.project }}`, which deploys Agent Substrate to every device in the project.
+- `bootstrap/apps/devbox-device/{{ context.project }}/runner.yaml`: global service
+  `devbox-runner-{{ context.project }}`, which deploys each device's default devbox runner.
+- `helm/devbox-device/{{ context.project }}/`: their Helm values.
 
 ## Adding a device
 
 Once this is merged and the controller has created the project, run on each device:
 
 ```sh
-plural devbox up --project devboxes
+plural devbox up --project {{ context.project }}
 ```
 
 It checks the device, registers its cluster in the project, installs the deployment operator and waits for the

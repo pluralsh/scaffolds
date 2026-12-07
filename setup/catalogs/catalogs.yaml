@@ -13,18 +13,6 @@ spec:
 apiVersion: deployments.plural.sh/v1alpha1
 kind: Catalog
 metadata:
-  name: ai
-spec:
-  name: ai
-  category: ai
-  icon: https://docs.plural.sh/favicon-128.png
-  author: Plural
-  description: |
-    Sets up infrastructure for AI agents using Plural, such as devboxes on your own devices
----
-apiVersion: deployments.plural.sh/v1alpha1
-kind: Catalog
-metadata:
   name: security
 spec:
   name: security
@@ -118,4 +106,4 @@ spec:
   author: Plural
   description: |
     Sets up Plural devboxes: sandboxed coding-agent environments on Agent Substrate, with dedicated node pools and
-    DevboxRunners
+    DevboxRunners, or on your own devices

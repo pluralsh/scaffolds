@@ -24,7 +24,7 @@ spec:
       namespace: infra
     git:
       ref: main
-      folder: "helm/devbox/devboxes"
+      folder: "helm/devbox-device/devboxes"
     helm:
       url: oci://ghcr.io/pluralsh/charts
       chart: agent-substrate

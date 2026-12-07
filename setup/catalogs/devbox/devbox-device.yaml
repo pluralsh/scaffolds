@@ -12,27 +12,27 @@ spec:
   creates:
     git:
       ref: main
-      folder: catalogs/ai/devbox-device
+      folder: catalogs/devbox/devbox-device
     templates:
       - source: README.md
-        destination: "documentation/devbox/{{ context.project }}/README.md"
+        destination: "documentation/devbox-device/{{ context.project }}/README.md"
         external: true
       - source: project.yaml
-        destination: "bootstrap/apps/devbox/{{ context.project }}/project.yaml"
+        destination: "bootstrap/apps/devbox-device/{{ context.project }}/project.yaml"
         external: true
       - source: substrate.yaml
-        destination: "bootstrap/apps/devbox/{{ context.project }}/substrate.yaml"
+        destination: "bootstrap/apps/devbox-device/{{ context.project }}/substrate.yaml"
         external: true
       - source: runner.yaml
-        destination: "bootstrap/apps/devbox/{{ context.project }}/runner.yaml"
+        destination: "bootstrap/apps/devbox-device/{{ context.project }}/runner.yaml"
         external: true
       - source: helm
-        destination: "helm/devbox/{{ context.project }}"
+        destination: "helm/devbox-device/{{ context.project }}"
         external: true
   repositoryRef:
     name: scaffolds
   catalogRef:
-    name: ai
+    name: devbox
   scmConnectionRef:
     name: plural # you'll need to add this ScmConnection manually before this is functional
   confirmation:

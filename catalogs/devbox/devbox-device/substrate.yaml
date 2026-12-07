@@ -24,7 +24,7 @@ spec:
       namespace: infra
     git:
       ref: main
-      folder: {{ "helm/devbox/" | append: context.project | to_json }}
+      folder: {{ "helm/devbox-device/" | append: context.project | to_json }}
     helm:
       url: oci://ghcr.io/pluralsh/charts
       chart: agent-substrate
