@@ -1,0 +1,12 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: Project
+metadata:
+  name: {{ context.project | to_json }}
+spec:
+  name: {{ context.project | to_json }}
+  description: Devboxes on your own devices, joined with plural devbox up
+  # Devbox runners are agent workloads.
+  allowAgents: true
+  # Guards against taking over an unrelated project of the same name: one that exists already is only referenced.
+  reconciliation:
+    driftDetection: false

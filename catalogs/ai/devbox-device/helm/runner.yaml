@@ -1,0 +1,31 @@
+# The project-wide settings of each device's default runner. Its sizes come from runner-device.yaml.liquid.
+# plural devbox up waits for the DevboxRunner by this name.
+name: default
+labels:
+  plural.sh/devbox: byod
+spec:
+  # The default devbox image ships every agent. The default one is used when a workbench doesn't pick one.
+  agents:
+{%- assign agents = "claude,codex,gemini,opencode,pi" | split: ',' %}
+{%- for agent in agents %}
+    - type: {{ agent }}
+{%- if agent == context.defaultAgent %}
+      default: true
+{%- endif %}
+{%- endfor %}
+  # Snapshot homes live on the device and travel in its snapshots: the device's disk is the only storage.
+  home:
+    storage: Snapshot
+{%- if context.image and context.image != "" %}
+  image: {{ context.image | to_json }}
+{%- endif %}
+{%- if context.scmConnections and context.scmConnections != "" %}
+  scmConnections:
+{%- assign connections = context.scmConnections | split: ',' | uniq %}
+{%- for connection in connections %}
+    - {{ connection | strip | to_json }}
+{%- endfor %}
+{%- else %}
+  # Without scmConnections, devboxes use Console's default SCM connection for git credentials and pull requests.
+  # List connection names here to use others instead, one per git host or identity.
+{%- endif %}

@@ -49,3 +49,6 @@ spec:
   - file: ../../setup/catalogs/devbox/devbox.yaml
     externalDir: ../../catalogs/devbox/devbox
     context: ../contexts/devbox-azure-pools.yaml
+  - file: ../../setup/catalogs/ai/devbox-device.yaml
+    context: ../contexts/devbox-device.yaml
+    externalDir: ../../catalogs/ai/devbox-device

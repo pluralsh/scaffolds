@@ -1,0 +1,38 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: GlobalService
+metadata:
+  # plural devbox up checks for this name to tell a project set up by this catalog.
+  name: {{ "devbox-runner-" | append: context.project | to_json }}
+  namespace: infra
+spec:
+  projectRef:
+    name: {{ context.project | to_json }}
+  # plural devbox up adds both tags to a device. plural devbox down removes plural.sh/devbox-runner first, so the
+  # runner is drained while Substrate still runs.
+  tags:
+    plural.sh/devbox: byod
+    plural.sh/devbox-runner: default
+  cascade:
+    delete: true
+  template:
+    name: devbox-runner-default
+    namespace: plrl-devbox
+    syncConfig:
+      createNamespace: true
+    dependencies:
+      - name: agent-substrate
+    repositoryRef:
+      kind: GitRepository
+      name: infra
+      namespace: infra
+    git:
+      ref: main
+      folder: {{ "helm/devbox/" | append: context.project | to_json }}
+    helm:
+      url: oci://ghcr.io/pluralsh/charts
+      chart: devbox-runner
+      version: 0.1.0
+      # The project-wide runner settings, then each device's sizes.
+      valuesFiles:
+        - runner.yaml
+        - runner-device.yaml.liquid
