@@ -11,7 +11,7 @@ spec:
     Devices join it with `plural devbox up --project <project>`.
   creates:
     git:
-      ref: main
+      ref: sebastian/prod-5514-devbox-byod-follow-ups-from-device
       folder: catalogs/devbox/devbox-device
     templates:
       - source: README.md
