@@ -1,0 +1,20 @@
+# The project-wide settings of each device's default runner. Its sizes come from runner-device.yaml.liquid.
+# plural devbox up waits for the DevboxRunner by this name.
+name: default
+labels:
+  plural.sh/devbox: byod
+spec:
+  # The default devbox image ships every agent. The default one is used when a workbench doesn't pick one.
+  agents:
+    - type: claude
+    - type: codex
+      default: true
+    - type: gemini
+    - type: opencode
+    - type: pi
+  # Snapshot homes live on the device and travel in its snapshots: the device's disk is the only storage.
+  home:
+    storage: Snapshot
+  scmConnections:
+    - "github"
+    - "gitlab"

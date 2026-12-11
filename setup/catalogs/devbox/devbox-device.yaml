@@ -1,0 +1,89 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: devbox-device
+spec:
+  name: devbox-device
+  icon: https://docs.plural.sh/favicon-128.png
+  identifier: mgmt
+  documentation: |
+    Sets up a project for devboxes on your own devices: the project, Agent Substrate and a default devbox runner.
+    Devices join it with `plural devbox up --project <project>`.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/devbox/devbox-device
+    templates:
+      - source: README.md
+        destination: "documentation/devbox-device/{{ context.project }}/README.md"
+        external: true
+      - source: project.yaml
+        destination: "bootstrap/apps/devbox-device/{{ context.project }}/project.yaml"
+        external: true
+      - source: substrate.yaml
+        destination: "bootstrap/apps/devbox-device/{{ context.project }}/substrate.yaml"
+        external: true
+      - source: runner.yaml
+        destination: "bootstrap/apps/devbox-device/{{ context.project }}/runner.yaml"
+        external: true
+      - source: helm
+        destination: "helm/devbox-device/{{ context.project }}"
+        external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: devbox
+  scmConnectionRef:
+    name: plural # you'll need to add this ScmConnection manually before this is functional
+  confirmation:
+    text: |
+      This creates the project with agent workloads allowed, since devbox runners are agent workloads. Every cluster that joins the project can run them.
+  title: "Setting up devbox device project {{ context.project }}"
+  message: |
+    Sets up project {{ context.project }} for devboxes on your own devices. It creates the project with agent workloads
+    allowed, deploys Agent Substrate and a default devbox runner to every device that joins it.
+
+    After merging, run `plural devbox up --project {{ context.project }}` on each device.
+  configuration:
+    - name: project
+      type: STRING
+      documentation: Name of the project devices join, created unless it exists. Lowercase letters, digits and dashes.
+      validation:
+        regex: '^[a-z0-9]([-a-z0-9]{0,38}[a-z0-9])?\z'
+    - name: defaultAgent
+      type: ENUM
+      default: claude
+      documentation: The coding agent devboxes start with when a workbench doesn't pick one. Every agent is available.
+      values:
+        - claude
+        - codex
+        - gemini
+        - opencode
+        - pi
+    - name: advanced
+      type: BOOL
+      optional: true
+      default: "false"
+      documentation: Show the advanced settings, a custom devbox image and SCM connections. Most setups don't need them.
+    - name: image
+      type: STRING
+      optional: true
+      documentation: A custom devbox image with every agent installed. Leave empty for Plural's default one.
+      condition:
+        field: advanced
+        operation: EQ
+        value: "true"
+      validation:
+        regex: '^[A-Za-z0-9./:@_-]*\z'
+    - name: scmConnections
+      type: STRING
+      optional: true
+      documentation: |
+        Comma separated names of the Console SCM connections devboxes use for git credentials and pull requests, one per
+        git host or identity. Leave empty to use Console's default SCM connection.
+      condition:
+        field: advanced
+        operation: EQ
+        value: "true"
+      validation:
+        regex: '^([A-Za-z0-9_-]+(,[A-Za-z0-9_-]+)*)?\z'

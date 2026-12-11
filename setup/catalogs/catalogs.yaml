@@ -106,4 +106,4 @@ spec:
   author: Plural
   description: |
     Sets up Plural devboxes: sandboxed coding-agent environments on Agent Substrate, with dedicated node pools and
-    DevboxRunners
+    DevboxRunners, or on your own devices

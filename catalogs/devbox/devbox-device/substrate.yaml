@@ -1,0 +1,33 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: GlobalService
+metadata:
+  # plural devbox up looks the project's Substrate up by this name.
+  name: {{ "devbox-substrate-" | append: context.project | to_json }}
+  namespace: infra
+spec:
+  projectRef:
+    name: {{ context.project | to_json }}
+  # plural devbox up tags every device it registers.
+  tags:
+    plural.sh/devbox: byod
+  cascade:
+    delete: true
+  template:
+    # Runner services depend on this name, and the chart only installs into ate-system.
+    name: agent-substrate
+    namespace: ate-system
+    syncConfig:
+      createNamespace: true
+    repositoryRef:
+      kind: GitRepository
+      name: infra
+      namespace: infra
+    git:
+      ref: main
+      folder: {{ "helm/devbox-device/" | append: context.project | to_json }}
+    helm:
+      url: oci://ghcr.io/pluralsh/charts
+      chart: agent-substrate
+      version: 0.2.5
+      valuesFiles:
+        - substrate.yaml

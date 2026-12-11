@@ -1,0 +1,41 @@
+{% raw %}# Each device's default runner sizes. The deployment agent renders this on the device, from the cluster metadata
+# plural devbox up writes when it registers the device (devbox.runner): the sandbox class it found, and the devbox
+# and worker sizes it planned from the node's CPU, memory and disk. Each value is serialized with to_json, so
+# metadata can't add YAML of its own. A cluster without that metadata gets the chart's defaults.
+{%- assign runner = cluster.metadata.devbox.runner %}
+{%- if runner %}
+spec:
+{%- if runner.cpu or runner.memory or runner.disk %}
+  resources:
+{%- if runner.cpu %}
+    cpu: {{ runner.cpu | to_json }}
+{%- endif %}
+{%- if runner.memory %}
+    memory: {{ runner.memory | to_json }}
+{%- endif %}
+{%- if runner.disk %}
+    disk: {{ runner.disk | to_json }}
+{%- endif %}
+{%- endif %}
+  workerPool:
+    replicas: 1
+{%- if runner.sandboxClass %}
+    sandboxClass: {{ runner.sandboxClass | to_json }}
+{%- endif %}
+{%- if runner.maxInstances %}
+    maxInstances: {{ runner.maxInstances | to_json }}
+{%- endif %}
+{%- if runner.diskSize %}
+    diskSize: {{ runner.diskSize | to_json }}
+{%- endif %}
+{%- if runner.workerCPU and runner.workerMemory %}
+    resources:
+      requests:
+        cpu: {{ runner.workerCPU | to_json }}
+        memory: {{ runner.workerMemory | to_json }}
+      limits:
+        cpu: {{ runner.workerCPU | to_json }}
+        memory: {{ runner.workerMemory | to_json }}
+{%- endif %}
+{%- endif %}
+{% endraw %}

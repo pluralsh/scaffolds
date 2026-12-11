@@ -1,0 +1,5 @@
+project: devboxes
+defaultAgent: codex
+advanced: true
+image: ""
+scmConnections: github,gitlab,github

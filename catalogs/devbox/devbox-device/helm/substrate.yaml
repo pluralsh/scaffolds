@@ -1,0 +1,42 @@
+# Agent Substrate on single-node devices. One global service serves every device in the project, so nothing here
+# depends on a device: both architectures' microVM assets are staged and both sandbox configs are on (each runner
+# picks its own).
+# Wires Substrate to the deployment operator's devbox-gateway.
+devboxes:
+  enabled: true
+otel:
+  endpoint: ""
+apiServer:
+  replicas: 1
+idpServer:
+  replicas: 1
+# RustFS on the node's disk: k3s's local-path provisioner doesn't enforce the size.
+rustfs:
+  enabled: true
+  persistence:
+    size: 50Gi
+objectStore:
+  backend: s3
+postgres:
+  mode: cnpg
+  cnpg:
+    instances: 1
+    storage:
+      size: 2Gi
+cloudnative-pg:
+  enabled: true
+sandboxConfigs:
+  gvisor:
+    enabled: true
+  microvm:
+    enabled: true
+# Stages the microVM binaries into RustFS, where atelet fetches them. Idempotent, skips what's there.
+assetStaging:
+  enabled: true
+  arches:
+    - amd64
+    - arm64
+# Byte budgets for atelet's file caches. The defaults (50Gi, 10Gi) assume a dedicated cloud disk.
+atelet:
+  snapshotCacheMaxBytes: 10737418240
+  sandboxAssetCacheMaxBytes: 2147483648
