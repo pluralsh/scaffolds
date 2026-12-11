@@ -28,6 +28,6 @@ spec:
     helm:
       url: oci://ghcr.io/pluralsh/charts
       chart: agent-substrate
-      version: 0.2.3
+      version: 0.2.5
       valuesFiles:
         - substrate.yaml
