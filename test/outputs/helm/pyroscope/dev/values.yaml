@@ -1,0 +1,58 @@
+# Use existing collectors or instrumented applications as profile sources.
+alloy:
+  enabled: false
+
+pyroscope:
+  replicaCount: 1
+  persistence:
+    enabled: true
+    size: "25Gi"
+  extraArgs:
+    log.level: info
+  structuredConfig:
+    storage:
+      backend: filesystem
+      filesystem:
+        dir: /data/blocks
+    limits:
+      retention_period: "72h"
+    analytics:
+      reporting_enabled: false
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+    seccompProfile:
+      type: RuntimeDefault
+
+# Pyroscope has no built-in authentication. Opt in trusted client namespaces.
+extraObjects:
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    name: pyroscope
+    namespace: pyroscope
+  spec:
+    podSelector:
+      matchLabels:
+        app.kubernetes.io/instance: pyroscope
+    policyTypes:
+    - Ingress
+    ingress:
+    - from:
+      - podSelector:
+          matchLabels:
+            app.kubernetes.io/instance: pyroscope
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            pyroscope-client: "true"
+      ports:
+      - protocol: TCP
+        port: 4040

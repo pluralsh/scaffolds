@@ -1,0 +1,24 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: pyroscope-dev
+  namespace: apps
+spec:
+
+  name: pyroscope
+  namespace: pyroscope
+  git:
+    folder: helm/pyroscope/dev
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    version: "2.5.1"
+    chart: pyroscope
+    release: pyroscope
+    url: https://grafana.github.io/helm-charts
+    valuesFiles:
+    - values.yaml
+  cluster: dev
