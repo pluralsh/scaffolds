@@ -96,7 +96,7 @@ dagster-user-deployments:
       {% endif %}
       image:
         repository: docker.io/dagster/user-code-example
-        tag: 1.10.0
+        tag: ~  # Use the chart version for the bundled example.
         pullPolicy: IfNotPresent
       dagsterApiGrpcArgs:
       - "-f"
