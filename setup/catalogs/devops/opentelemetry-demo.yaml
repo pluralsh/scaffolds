@@ -18,7 +18,7 @@ spec:
       destination: documentation/opentelemetry-demo/README.md
       external: true
     - source: helm/opentelemetry-demo.yaml.liquid
-      destination: "helm/opentelemetry-demo/opentelemetry-demo.yaml.liquid"
+      destination: "helm/opentelemetry-demo/{{ context.cluster }}/opentelemetry-demo.yaml"
       external: true
     - source: servicedeployment.yaml.liquid
       destination: "bootstrap/apps/opentelemetry-demo/{{ context.cluster }}/servicedeployment.yaml"

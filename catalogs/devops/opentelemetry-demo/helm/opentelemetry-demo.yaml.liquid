@@ -30,10 +30,13 @@ opentelemetry-collector:
           insecure: true
     service:
       pipelines:
-        # NOTE: the `spanmetrics` connector must stay in the traces exporter list,
-        # otherwise the collector fails to start.
+        # The chart renders this config with Helm tpl. Match the connector
+        # used by its metrics receiver on either side of the 0.41 rename.
         traces:
-          exporters: [otlp/tempo, spanmetrics, debug]
+          exporters:
+            - otlp/tempo
+            - '{% raw %}{{ if has "span_metrics" .Values.config.service.pipelines.metrics.receivers }}span_metrics{{ else }}spanmetrics{{ end }}{% endraw %}'
+            - debug
         metrics:
           exporters: [otlp/platform, debug]
         # Container logs already ship to Elastic via Filebeat, so we don't export
@@ -52,7 +55,7 @@ components:
         cert-manager.io/cluster-issuer: plural
         nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       hosts:
-      - host: {{ context.hostname }}
+      - host: "{{ context.hostname }}"
         paths:
         - path: /
           pathType: Prefix
@@ -60,4 +63,4 @@ components:
       tls:
       - secretName: opentelemetry-demo-tls
         hosts:
-        - {{ context.hostname }}
+        - "{{ context.hostname }}"
