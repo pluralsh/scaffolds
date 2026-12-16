@@ -1,0 +1,48 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: gotenberg
+spec:
+  name: gotenberg
+  icon: https://gotenberg.dev/img/favicon.ico
+  identifier: mgmt
+  documentation: |
+    Converts uploaded Office documents to PDF for data pipelines. Requires
+    Kubernetes 1.30+, NetworkPolicy support and an existing gotenberg-api
+    Secret in the gotenberg namespace.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/data/gotenberg
+    templates:
+    - source: README.md
+      destination: documentation/gotenberg/README.md
+      external: true
+    - source: helm/values.yaml.liquid
+      destination: "helm/gotenberg/{{ context.cluster }}/values.yaml"
+      external: true
+    - source: service.yaml.liquid
+      destination: "bootstrap/apps/gotenberg/{{ context.cluster }}/service.yaml"
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: data-engineering
+  scmConnectionRef:
+    name: plural
+  title: "Deploy Gotenberg on {{ context.cluster }}"
+  message: |
+    Set up an internal Office-to-PDF service on {{ context.cluster }}.
+    Check documentation/gotenberg/README.md for the required Secret and client labels.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Cluster that runs the document conversion jobs.
+  - name: capacity
+    type: ENUM
+    documentation: Choose single for one worker or paired for two workers with a disruption budget.
+    values:
+    - single
+    - paired

@@ -1,0 +1,26 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: gotenberg-{{ context.cluster }}
+  namespace: apps
+spec:
+{%- if context.ai %}
+  agentId: "{{ context.ai.session.agent_id }}"
+{%- endif %}
+  name: gotenberg
+  namespace: gotenberg
+  cluster: "{{ context.cluster }}"
+  git:
+    folder: helm/gotenberg/{{ context.cluster }}
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    url: https://maikumori.github.io/helm-charts/
+    chart: gotenberg
+    release: gotenberg
+    version: "2.x.x"
+    valuesFiles:
+    - values.yaml

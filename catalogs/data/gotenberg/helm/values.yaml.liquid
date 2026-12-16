@@ -1,0 +1,76 @@
+{% if context.capacity == 'paired' -%}
+replicaCount: 2
+pdb:
+  enabled: true
+  minAvailable: 1
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: gotenberg
+        app.kubernetes.io/instance: gotenberg
+{% else -%}
+replicaCount: 1
+{% endif %}
+service:
+  type: ClusterIP
+  port: 3000
+
+api:
+  port: 3000
+  bodyLimit: 20MB
+  timeout: 60s
+  basicAuth:
+    enabled: true
+    existingSecret: gotenberg-api
+  disableDownloadFrom: true
+
+# Accept self-contained uploads. Keep remote rendering and callbacks off.
+chromium:
+  disableRoutes: true
+  autoStart: false
+pdf:
+  disableRoutes: true
+webhook:
+  disable: true
+libreOffice:
+  enableMacros: false
+  denyPrivateIps: true
+  denyPublicIps: true
+  maxQueueSize: 4
+
+gotenberg:
+  gracefulShutdownDurationSec: 65
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+    ephemeral-storage: 512Mi
+  limits:
+    cpu: "2"
+    memory: 2Gi
+    ephemeral-storage: 2Gi
+
+networkPolicy:
+  enabled: true
+  ingress:
+    - from:
+        # A client needs both labels in this one peer.
+        - namespaceSelector:
+            matchLabels:
+              gotenberg-client: "true"
+          podSelector:
+            matchLabels:
+              gotenberg-client: "true"
+        # The chart's local test pod checks the health endpoint.
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: gotenberg-test
+              app.kubernetes.io/instance: gotenberg
+              app.kubernetes.io/component: test
+      ports:
+        - protocol: TCP
+          port: 3000
+  egress: []
