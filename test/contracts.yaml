@@ -10,6 +10,12 @@ spec:
   automations:
   - file: ../../setup/catalogs/data/airbyte.yaml
     context: ../contexts/airbyte.yaml
+  - file: ../../setup/catalogs/data/gotenberg.yaml
+    context: ../contexts/gotenberg-single.yaml
+    externalDir: ../../catalogs/data/gotenberg
+  - file: ../../setup/catalogs/data/gotenberg.yaml
+    context: ../contexts/gotenberg-paired.yaml
+    externalDir: ../../catalogs/data/gotenberg
   - file: ../../setup/catalogs/infra/cloud-functions-aws.yaml
     context: ../contexts/cloud-functions-aws.yaml
     externalDir: ../../catalogs/infra/cloud-functions-aws

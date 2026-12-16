@@ -1,0 +1,23 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: gotenberg-docs-west
+  namespace: apps
+spec:
+  name: gotenberg
+  namespace: gotenberg
+  cluster: "docs-west"
+  git:
+    folder: helm/gotenberg/docs-west
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    url: https://maikumori.github.io/helm-charts/
+    chart: gotenberg
+    release: gotenberg
+    version: "2.x.x"
+    valuesFiles:
+    - values.yaml
