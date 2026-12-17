@@ -1,3 +1,6 @@
+{% unless context.metadataDatabase == 'bundled' or context.metadataDatabase == 'rds' %}
+{{ 'Select bundled or rds for metadataDatabase before generating Airflow' | fail }}
+{% endunless %}
 {% raw %}
 airflow:
   image:
@@ -24,19 +27,32 @@ airflow:
 flower:
   enabled: false
 
+{% endraw %}
+{% if context.metadataDatabase == 'rds' %}
+{% raw %}
+{% assign db = imports[configuration.stackName] %}
+{% assign host = db.postgres_host | strip %}
+{% assign password = db.postgres_password | strip %}
+{% if host == '' or password == '' or host != db.postgres_host or password != db.postgres_password %}
+{{ 'Airflow requires postgres_host and postgres_password from its RDS stack' | fail }}
+{% endif %}
+postgresql:
+  enabled: false
+
+externalDatabase:
+  type: postgres
+  host: {{ host | quote }}
+  port: 5432
+  database: airflow
+  user: airflow
+  password: {{ password | quote }}
+  properties: "?sslmode=allow"
+
+{% endraw %}
+{% endif %}
+{% raw %}
 web:
   baseUrl: {{ configuration.hostname }}
-
-  externalDatabase:
-    type: postgres
-    host: {{ imports[configuration.stackName].postgres_host }}
-    port: 5432
-    database: airflow
-    user: airflow
-    password: {{ imports[configuration.stackName].postgres_password }}
-    # use this for any extra connection-string settings, e.g. ?sslmode=disable
-    properties: "?sslmode=allow"
-
 
   webserverSecretKey: {{ imports[configuration.stackName].flask_secret | quote }}
 
