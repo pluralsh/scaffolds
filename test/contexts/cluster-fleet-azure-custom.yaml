@@ -1,0 +1,5 @@
+fleet: fleet-azure-custom
+cloud: azure
+region: eastus
+version: "1.36"
+resourceGroup: "001234"

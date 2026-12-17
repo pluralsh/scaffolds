@@ -17,10 +17,10 @@ spec:
     - regex: '(?m)nextKubernetesVersion: ([^\r\n]*) # {{ context.pipeline.stage.name }}$'
       file: "services/{{ context.fleet }}/setup/services.yaml"
       replacement: 'nextKubernetesVersion: "{{ context.version }}" # {{ context.pipeline.stage.name }}'
-    - regex: '{% if context.pipeline.stage.name == "dev" or context.pipeline.stage.name == "dev-nodes" %}(?m)(kubernetes_version: "[^"]*")(?: # [^\r\n]*)?${% else %}a^{% endif %}'
+    - regex: '{% if context.pipeline.stage.name == "dev" or context.pipeline.stage.name == "dev-nodes" %}(?m)\b(kubernetes_version: "[^"]*")(?: # [^\r\n]*)?${% else %}a^{% endif %}'
       file: 'services/{{ context.fleet }}/clusters/dev/{{ context.fleet }}-dev.yaml.liquid'
       replacement: '$1 # {{ context.pipeline.stage.name }} {{ context.version }}'
-    - regex: '{% if context.pipeline.stage.name == "prod" or context.pipeline.stage.name == "prod-nodes" %}(?m)(kubernetes_version: "[^"]*")(?: # [^\r\n]*)?${% else %}a^{% endif %}'
+    - regex: '{% if context.pipeline.stage.name == "prod" or context.pipeline.stage.name == "prod-nodes" %}(?m)\b(kubernetes_version: "[^"]*")(?: # [^\r\n]*)?${% else %}a^{% endif %}'
       file: 'services/{{ context.fleet }}/clusters/prod/{{ context.fleet }}-prod.yaml.liquid'
       replacement: '$1 # {{ context.pipeline.stage.name }} {{ context.version }}'
     - regex: '{% if context.pipeline.stage.name == "dev-cp" %}(?m)(next_kubernetes_version: "[^"]*")(?: # [^\r\n]*)?${% else %}a^{% endif %}'

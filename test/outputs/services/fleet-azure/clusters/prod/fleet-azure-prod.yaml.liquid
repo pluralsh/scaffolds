@@ -1,0 +1,49 @@
+
+
+apiVersion: deployments.plural.sh/v1alpha1
+kind: InfrastructureStack
+metadata:
+  name: cluster-fleet-azure-prod
+spec:
+
+  name: cluster-fleet-azure-prod
+  detach: false
+  type: TERRAFORM
+  approval: true
+  manageState: true
+  actor: console@plural.sh
+  configuration:
+    version: '1.13.11'
+    terraform:
+      tofu: true
+  repositoryRef:
+    name: infra
+    namespace: infra
+  clusterRef:
+    name: mgmt
+    namespace: infra
+  git:
+    ref: main
+    folder: terraform/modules/clusters/azure
+  variables:
+    cluster: fleet-azure-prod
+    fleet: fleet-azure
+    tier: prod
+    region: eastus
+
+    kubernetes_version: "{{ configuration.kubernetesVersion }}" # prod-nodes 1.37.1
+    next_kubernetes_version: "{{ configuration.nextKubernetesVersion | default: configuration.kubernetesVersion }}" # prod-cp 1.37.1
+
+    resource_group_name: "plural"
+  jobSpec:
+    namespace: plrl-deploy-operator
+    labels:
+      azure.workload.identity/use: "true"
+    serviceAccount: "stacks"
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: Cluster
+metadata:
+  name: fleet-azure-prod
+spec:
+  handle: fleet-azure-prod

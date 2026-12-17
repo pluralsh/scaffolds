@@ -10,6 +10,29 @@ spec:
   automations:
   - file: ../../setup/catalogs/data/airbyte.yaml
     context: ../contexts/airbyte.yaml
+  - file: ../../setup/catalogs/infra/cluster-fleet-setup.yaml
+    context: ../contexts/cluster-fleet-aws.yaml
+    externalDir: ../../catalogs/infra/cluster
+  - file: ../../setup/catalogs/infra/cluster-fleet-setup.yaml
+    context: ../contexts/cluster-fleet-gcp.yaml
+    externalDir: ../../catalogs/infra/cluster
+  - file: ../../setup/catalogs/infra/cluster-fleet-setup.yaml
+    context: ../contexts/cluster-fleet-azure.yaml
+    externalDir: ../../catalogs/infra/cluster
+  - file: ../../setup/catalogs/infra/cluster-fleet-setup.yaml
+    context: ../contexts/cluster-fleet-azure-custom.yaml
+    externalDir: ../../catalogs/infra/cluster
+  # Leave prod on the custom fleet between stages to check control-plane isolation.
+  - file: bootstrap/pr-automation/fleet-upgrade-pra.yaml
+    context: ../contexts/cluster-fleet-azure-custom-dev-cp.yaml
+  - file: bootstrap/pr-automation/fleet-upgrade-pra.yaml
+    context: ../contexts/cluster-fleet-azure-custom-dev-nodes.yaml
+  - file: bootstrap/pr-automation/fleet-upgrade-pra.yaml
+    context: ../contexts/cluster-fleet-azure-custom-prod-cp.yaml
+  - file: bootstrap/pr-automation/fleet-upgrade-pra.yaml
+    context: ../contexts/cluster-fleet-azure-prod-cp.yaml
+  - file: bootstrap/pr-automation/fleet-upgrade-pra.yaml
+    context: ../contexts/cluster-fleet-azure-prod-nodes.yaml
   - file: ../../setup/catalogs/infra/cloud-functions-aws.yaml
     context: ../contexts/cloud-functions-aws.yaml
     externalDir: ../../catalogs/infra/cloud-functions-aws

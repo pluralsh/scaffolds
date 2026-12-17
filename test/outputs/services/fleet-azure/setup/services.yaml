@@ -1,0 +1,45 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: fleet-azure-dev
+spec:
+
+  namespace: infra
+  git:
+    folder: services/fleet-azure/clusters/dev
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  configuration:
+
+    kubernetesVersion: '1.37' # dev-nodes
+    nextKubernetesVersion: '1.37' # dev-cp
+
+  clusterRef:
+    name: mgmt
+    namespace: infra
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: fleet-azure-prod
+spec:
+
+  namespace: infra
+  git:
+    folder: services/fleet-azure/clusters/prod
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  configuration:
+
+    kubernetesVersion: "1.37.1" # prod-nodes
+    nextKubernetesVersion: "1.37.1" # prod-cp
+
+  clusterRef:
+    name: mgmt
+    namespace: infra

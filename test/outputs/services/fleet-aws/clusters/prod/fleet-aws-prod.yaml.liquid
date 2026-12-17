@@ -1,0 +1,40 @@
+
+
+apiVersion: deployments.plural.sh/v1alpha1
+kind: InfrastructureStack
+metadata:
+  name: cluster-fleet-aws-prod
+spec:
+
+  name: cluster-fleet-aws-prod
+  detach: false
+  type: TERRAFORM
+  approval: true
+  manageState: true
+  actor: console@plural.sh
+  configuration:
+    version: '1.8'
+  repositoryRef:
+    name: infra
+    namespace: infra
+  clusterRef:
+    name: mgmt
+    namespace: infra
+  git:
+    ref: main
+    folder: terraform/modules/clusters/aws
+  variables:
+    cluster: fleet-aws-prod
+    fleet: fleet-aws
+    tier: prod
+    region: us-east-1
+
+    kubernetes_version: "{{ configuration.kubernetesVersion }}"
+
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: Cluster
+metadata:
+  name: fleet-aws-prod
+spec:
+  handle: fleet-aws-prod

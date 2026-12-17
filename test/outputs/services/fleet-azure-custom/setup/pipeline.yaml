@@ -1,0 +1,51 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: Pipeline
+metadata:
+  name: fleet-azure-custom-fleet-upgrade
+spec:
+  stages:
+
+    - name: dev-cp
+      services:
+        - serviceRef:
+            name: fleet-azure-custom-dev
+            namespace: infra
+          criteria:
+            prAutomationRef:
+              name: fleet-upgrade-pra
+    - name: dev-nodes
+      services:
+        - serviceRef:
+            name: fleet-azure-custom-dev
+            namespace: infra
+          criteria:
+            prAutomationRef:
+              name: fleet-upgrade-pra
+    - name: prod-cp
+      services:
+        - serviceRef:
+            name: fleet-azure-custom-prod
+            namespace: infra
+          criteria:
+            prAutomationRef:
+              name: fleet-upgrade-pra
+    - name: prod-nodes
+      services:
+        - serviceRef:
+            name: fleet-azure-custom-prod
+            namespace: infra
+          criteria:
+            prAutomationRef:
+              name: fleet-upgrade-pra
+
+  edges:
+
+  - from: dev-cp
+    to: dev-nodes
+  - from: dev-nodes
+    to: prod-cp
+    gates:
+    - name: approval-gate
+      type: APPROVAL
+  - from: prod-cp
+    to: prod-nodes

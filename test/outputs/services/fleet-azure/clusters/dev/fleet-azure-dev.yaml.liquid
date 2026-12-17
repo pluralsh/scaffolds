@@ -1,0 +1,49 @@
+
+
+apiVersion: deployments.plural.sh/v1alpha1
+kind: InfrastructureStack
+metadata:
+  name: cluster-fleet-azure-dev
+spec:
+
+  name: cluster-fleet-azure-dev
+  detach: false
+  type: TERRAFORM
+  approval: true
+  manageState: true
+  actor: console@plural.sh
+  configuration:
+    version: '1.13.11'
+    terraform:
+      tofu: true
+  repositoryRef:
+    name: infra
+    namespace: infra
+  clusterRef:
+    name: mgmt
+    namespace: infra
+  git:
+    ref: main
+    folder: terraform/modules/clusters/azure
+  variables:
+    cluster: fleet-azure-dev
+    fleet: fleet-azure
+    tier: dev
+    region: eastus
+
+    kubernetes_version: "{{ configuration.kubernetesVersion }}"
+    next_kubernetes_version: "{{ configuration.nextKubernetesVersion | default: configuration.kubernetesVersion }}"
+
+    resource_group_name: "plural"
+  jobSpec:
+    namespace: plrl-deploy-operator
+    labels:
+      azure.workload.identity/use: "true"
+    serviceAccount: "stacks"
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: Cluster
+metadata:
+  name: fleet-azure-dev
+spec:
+  handle: fleet-azure-dev

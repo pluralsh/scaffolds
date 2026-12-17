@@ -1,0 +1,49 @@
+
+
+apiVersion: deployments.plural.sh/v1alpha1
+kind: InfrastructureStack
+metadata:
+  name: cluster-fleet-azure-custom-prod
+spec:
+
+  name: cluster-fleet-azure-custom-prod
+  detach: false
+  type: TERRAFORM
+  approval: true
+  manageState: true
+  actor: console@plural.sh
+  configuration:
+    version: '1.13.11'
+    terraform:
+      tofu: true
+  repositoryRef:
+    name: infra
+    namespace: infra
+  clusterRef:
+    name: mgmt
+    namespace: infra
+  git:
+    ref: main
+    folder: terraform/modules/clusters/azure
+  variables:
+    cluster: fleet-azure-custom-prod
+    fleet: fleet-azure-custom
+    tier: prod
+    region: eastus
+
+    kubernetes_version: "{{ configuration.kubernetesVersion }}"
+    next_kubernetes_version: "{{ configuration.nextKubernetesVersion | default: configuration.kubernetesVersion }}" # prod-cp 1.37
+
+    resource_group_name: "001234"
+  jobSpec:
+    namespace: plrl-deploy-operator
+    labels:
+      azure.workload.identity/use: "true"
+    serviceAccount: "stacks"
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: Cluster
+metadata:
+  name: fleet-azure-custom-prod
+spec:
+  handle: fleet-azure-custom-prod

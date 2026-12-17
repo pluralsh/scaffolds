@@ -15,7 +15,9 @@ spec:
   manageState: true
   actor: console@plural.sh
   configuration:
-    version: '1.8'
+    version: '1.13.11'
+    terraform:
+      tofu: true
   repositoryRef:
     name: infra
     namespace: infra
@@ -30,11 +32,11 @@ spec:
     fleet: {{ context.fleet }}
     tier: {{ context.tier }}
     region: {{ context.region }}
-    {% raw %}
+{% raw %}
     kubernetes_version: "{{ configuration.kubernetesVersion }}"
     next_kubernetes_version: "{{ configuration.nextKubernetesVersion | default: configuration.kubernetesVersion }}"
-    {% endraw %}
-    resource_group_name: {{ context.resourceGroup }}
+{% endraw %}
+    resource_group_name: "{{ context.resourceGroup | default: 'plural' }}"
   jobSpec:
     namespace: plrl-deploy-operator
     labels:

@@ -1,0 +1,5 @@
+fleet: fleet-azure-custom
+version: "1.37"
+pipeline:
+  stage:
+    name: dev-cp

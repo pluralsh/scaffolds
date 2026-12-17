@@ -1,0 +1,5 @@
+fleet: fleet-azure
+version: "1.37.1"
+pipeline:
+  stage:
+    name: prod-nodes

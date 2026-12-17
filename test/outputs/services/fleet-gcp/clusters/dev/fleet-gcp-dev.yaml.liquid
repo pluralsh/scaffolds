@@ -1,0 +1,40 @@
+
+
+apiVersion: deployments.plural.sh/v1alpha1
+kind: InfrastructureStack
+metadata:
+  name: cluster-fleet-gcp-dev
+spec:
+
+  name: cluster-fleet-gcp-dev
+  detach: false
+  type: TERRAFORM
+  approval: true
+  manageState: true
+  actor: console@plural.sh
+  configuration:
+    version: '1.8'
+  repositoryRef:
+    name: infra
+    namespace: infra
+  clusterRef:
+    name: mgmt
+    namespace: infra
+  git:
+    ref: main
+    folder: terraform/modules/clusters/gcp
+  variables:
+    cluster: fleet-gcp-dev
+    fleet: fleet-gcp
+    tier: dev
+    region: us-central1
+
+    kubernetes_version: "{{ configuration.kubernetesVersion }}"
+
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: Cluster
+metadata:
+  name: fleet-gcp-dev
+spec:
+  handle: fleet-gcp-dev

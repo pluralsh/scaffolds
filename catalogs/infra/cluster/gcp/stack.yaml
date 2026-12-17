@@ -30,9 +30,9 @@ spec:
     fleet: {{ context.fleet }}
     tier: {{ context.tier }}
     region: {{ context.region }}
-    {% raw %} 
+{% raw %}
     kubernetes_version: "{{ configuration.kubernetesVersion }}"
-    {% endraw %}
+{% endraw %}
 ---
 apiVersion: deployments.plural.sh/v1alpha1
 kind: Cluster

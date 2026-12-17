@@ -72,4 +72,4 @@ spec:
     gates:
     - name: approval-gate
       type: APPROVAL
-{% endif %}
+{% endif -%}

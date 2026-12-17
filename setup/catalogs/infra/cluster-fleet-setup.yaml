@@ -59,8 +59,8 @@ spec:
       documentation: Name for the fleet you want this cluster to belong to.
     - name: version
       type: STRING
-      documentation: Version of the cluster you want to create.
-      default: "1.34"
+      documentation: Kubernetes version for both clusters. Leave blank for 1.37 on Azure or 1.34 on AWS and GCP.
+      optional: true
     - name: region
       type: STRING
       documentation: Region where the cluster should be created.

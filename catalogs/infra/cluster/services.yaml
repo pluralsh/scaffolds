@@ -1,3 +1,10 @@
+{% if context.version and context.version != '' -%}
+{% assign version = context.version -%}
+{% elsif context.cloud == 'azure' -%}
+{% assign version = '1.37' -%}
+{% else -%}
+{% assign version = '1.34' -%}
+{% endif -%}
 apiVersion: deployments.plural.sh/v1alpha1
 kind: ServiceDeployment
 metadata:
@@ -16,10 +23,10 @@ spec:
     namespace: infra
   configuration:
 {% if context.cloud == 'azure' %}
-    kubernetesVersion: '{{ context.version }}' # dev-nodes
-    nextKubernetesVersion: '{{ context.version }}' # dev-cp
+    kubernetesVersion: '{{ version }}' # dev-nodes
+    nextKubernetesVersion: '{{ version }}' # dev-cp
 {% else %}
-    kubernetesVersion: '{{ context.version }}' # dev
+    kubernetesVersion: '{{ version }}' # dev
 {% endif %}
   clusterRef:
     name: mgmt
@@ -43,10 +50,10 @@ spec:
     namespace: infra
   configuration:
 {% if context.cloud == 'azure' %}
-    kubernetesVersion: '{{ context.version }}' # prod-nodes
-    nextKubernetesVersion: '{{ context.version }}' # prod-cp
+    kubernetesVersion: '{{ version }}' # prod-nodes
+    nextKubernetesVersion: '{{ version }}' # prod-cp
 {% else %}
-    kubernetesVersion: '{{ context.version }}' # prod
+    kubernetesVersion: '{{ version }}' # prod
 {% endif %}
   clusterRef:
     name: mgmt
