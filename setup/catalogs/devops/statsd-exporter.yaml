@@ -1,0 +1,41 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: statsd-exporter
+spec:
+  name: statsd-exporter
+  icon: https://github.com/prometheus.png
+  identifier: mgmt
+  documentation: |
+    Bridge existing StatsD clients to Plural Telemetry on one trusted cluster.
+    Alloy discovers the metrics port on the exporter pod. No extra scrape job or
+    ServiceMonitor is required. StatsD input is unauthenticated and cluster-internal.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/devops/statsd-exporter
+    templates:
+    - source: README.md
+      destination: documentation/statsd-exporter/README.md
+      external: true
+    - source: helm
+      destination: "helm/statsd-exporter/{{ context.cluster }}"
+      external: true
+    - source: servicedeployment.yaml.liquid
+      destination: "bootstrap/apps/statsd-exporter/{{ context.cluster }}/servicedeployment.yaml"
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: devops
+  scmConnectionRef:
+    name: plural
+  title: "Set up StatsD exporter on {{ context.cluster }}"
+  message: |
+    Deploys one StatsD exporter on {{ context.cluster }}. Point existing clients
+    at statsd-exporter.statsd-exporter.svc:9125 (UDP or TCP). The verification
+    steps are in documentation/statsd-exporter/README.md.
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Cluster running the StatsD clients and the Plural Telemetry agent.
