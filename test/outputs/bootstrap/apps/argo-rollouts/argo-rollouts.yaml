@@ -1,0 +1,26 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: GlobalService
+metadata:
+  name: argo-rollouts
+  namespace: apps
+spec:
+  tags:
+    env: prod
+    tier: app
+  template:
+    name: argo-rollouts
+    namespace: argo-rollouts
+    git:
+      ref: main
+      folder: helm/argo-rollouts
+    repositoryRef:
+      kind: GitRepository
+      name: infra
+      namespace: infra
+    helm:
+      url: https://argoproj.github.io/argo-helm
+      chart: argo-rollouts
+      release: argo-rollouts
+      version: '2.44.x'
+      valuesFiles:
+        - argo-rollouts.yaml.liquid
