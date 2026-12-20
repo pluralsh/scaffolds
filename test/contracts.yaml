@@ -31,6 +31,9 @@ spec:
   - file: ../../setup/catalogs/devops/plural-telemetry.yaml
     context: ../contexts/plural-telemetry-gcp.yaml
     externalDir: ../../catalogs/devops/plural-telemetry
+  - file: ../../setup/catalogs/devops/postgres-exporter.yaml
+    context: ../contexts/postgres-exporter.yaml
+    externalDir: ../../catalogs/devops/postgres-exporter
   - file: ../../setup/catalogs/devbox/devbox.yaml
     externalDir: ../../catalogs/devbox/devbox
     context: ../contexts/devbox-aws-karpenter.yaml

@@ -1,0 +1,40 @@
+fullnameOverride: postgres-exporter-orders
+
+config:
+  datasourceSecret:
+    name: postgres-exporter-orders
+    key: dsn
+  disableSettingsMetrics: true
+
+# A managed database may use a private CA. Project only its public certificate.
+extraVolumes:
+- name: db-ca
+  secret:
+    secretName: postgres-exporter-orders
+    optional: true
+    items:
+    - key: ca.crt
+      path: ca.crt
+extraVolumeMounts:
+- name: db-ca
+  mountPath: /etc/postgres-exporter/tls
+  readOnly: true
+
+rbac:
+  create: false
+automountServiceAccountToken: false
+
+service:
+  type: ClusterIP
+  port: 9187
+
+annotations:
+  k8s.grafana.com/scrape: "true"
+  k8s.grafana.com/metrics.portName: http
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    memory: 128Mi

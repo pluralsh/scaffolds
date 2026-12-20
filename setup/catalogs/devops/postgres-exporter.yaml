@@ -1,0 +1,49 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: postgres-exporter
+spec:
+  name: postgres-exporter
+  icon: https://www.postgresql.org/media/img/about/press/elephant.png
+  identifier: mgmt
+  documentation: |
+    Monitor an existing PostgreSQL database with Prometheus Postgres Exporter.
+    Plural Telemetry's Alloy agent can discover the exporter by its pod annotations.
+    Before deploying, put the connection URI in the dsn key of the postgres-exporter-<target>
+    Secret in the postgres-exporter namespace on the selected cluster.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/devops/postgres-exporter
+    templates:
+    - source: README.md
+      destination: documentation/postgres-exporter/README.md
+      external: true
+    - source: helm/values.yaml.liquid
+      destination: "helm/postgres-exporter/{{ context.cluster }}/{{ context.target }}/values.yaml"
+      external: true
+    - source: servicedeployment.yaml.liquid
+      destination: "bootstrap/apps/postgres-exporter/{{ context.cluster }}/{{ context.target }}.yaml"
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: devops
+  scmConnectionRef:
+    name: plural
+  title: "Monitor PostgreSQL {{ context.target }} on {{ context.cluster }}"
+  message: |
+    Deploys a PostgreSQL exporter on {{ context.cluster }}. It reads the dsn key from
+    Secret postgres-exporter-{{ context.target }} in namespace postgres-exporter.
+    See documentation/postgres-exporter/README.md for the connection and scrape checks.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: A cluster with network access to the database.
+  - name: target
+    type: STRING
+    documentation: A short name unique on this cluster, e.g. orders. Use 1–32 lowercase letters or digits, starting with a letter. Do not enter a connection string.
+    validation:
+      regex: '^[a-z][a-z0-9]{0,31}\z'
