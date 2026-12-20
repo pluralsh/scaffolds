@@ -1,0 +1,62 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: GlobalService
+metadata:
+  name: argo-rollouts
+  namespace: apps
+spec:
+{%- if context.tags and context.tags != "" %}
+  tags:
+{%- assign tags_list = context.tags | split: ',' %}
+{%- for tag in tags_list %}
+{%- assign key_value = tag | split: '=' %}
+    {{ key_value[0] | strip }}: {{ key_value[1] | strip }}
+{%- endfor %}
+{%- endif %}
+  template:
+    name: argo-rollouts
+    namespace: {{ context.namespace }}
+    git:
+      ref: main
+      folder: helm/argo-rollouts
+    repositoryRef:
+      kind: GitRepository
+      name: infra
+      namespace: infra
+    helm:
+      url: https://argoproj.github.io/argo-helm
+      chart: argo-rollouts
+      release: argo-rollouts
+      version: '2.44.x'
+      valuesFiles:
+        - argo-rollouts.yaml.liquid
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
