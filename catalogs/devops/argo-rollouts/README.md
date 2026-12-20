@@ -30,26 +30,3 @@ If the dashboard is enabled, access it via port-forward:
 ```bash
 kubectl -n {{ context.namespace }} port-forward svc/argo-rollouts-dashboard 3100:3100
 ```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
