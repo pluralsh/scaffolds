@@ -52,3 +52,6 @@ spec:
   - file: ../../setup/catalogs/devbox/devbox-device.yaml
     context: ../contexts/devbox-device.yaml
     externalDir: ../../catalogs/devbox/devbox-device
+  - file: ../../setup/catalogs/devops/argo-rollouts.yaml
+    context: ../contexts/argo-rollouts.yaml
+    externalDir: ../../catalogs/devops/argo-rollouts
