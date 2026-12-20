@@ -1,0 +1,15 @@
+installCRDs: true
+keepCRDs: true
+clusterInstall: true
+
+controller:
+  replicas: 2
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+
+dashboard:
+  enabled: true
+  readonly: true
+  address: "0.0.0.0"
