@@ -1,0 +1,17 @@
+installCRDs: true
+keepCRDs: true
+clusterInstall: true
+
+controller:
+  replicas: {{ context.replicas | default: 2 }}
+  metrics:
+    enabled: {{ context.metricsEnabled | default: true }}
+    serviceMonitor:
+      enabled: {{ context.metricsEnabled | default: true }}
+
+dashboard:
+  enabled: {{ context.dashboardEnabled | default: false }}
+{%- if context.dashboardEnabled == true or context.dashboardEnabled == "true" %}
+  readonly: {{ context.dashboardReadonly | default: true }}
+  address: "0.0.0.0"
+{%- endif %}
