@@ -1,0 +1,40 @@
+image:
+  tag: v1.35.1
+# Keep one inbox even during upgrades.
+replicaCount: 1
+updateStrategy:
+  type: Recreate
+enableServiceLinks: false
+persistence:
+  enabled: false
+args:
+  - --max=100
+  - --max-age=24h
+  - --max-message-size=5
+  - --smtp-disable-rdns
+  - --disable-version-check
+
+# Test clients can submit mail. Use kubectl port-forward to read the inbox.
+extraDeploy:
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: mailpit
+      namespace: mailpit
+    spec:
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: mailpit
+          app.kubernetes.io/instance: mailpit
+      policyTypes:
+        - Ingress
+        - Egress
+      ingress:
+        - from:
+            - namespaceSelector:
+                matchLabels:
+                  mailpit-smtp-client: "true"
+          ports:
+            - protocol: TCP
+              port: 1025
+      egress: []

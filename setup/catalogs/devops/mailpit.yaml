@@ -1,0 +1,40 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: mailpit
+spec:
+  name: mailpit
+  icon: https://raw.githubusercontent.com/axllent/mailpit/develop/server/ui/mailpit.svg
+  identifier: mgmt
+  documentation: |
+    Capture test emails on a non-production cluster with Mailpit. Opt in client
+    namespaces to send over SMTP and inspect one shared, temporary inbox via
+    port forwarding. Requires a cluster that enforces NetworkPolicy.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/devops/mailpit
+    templates:
+    - source: README.md
+      destination: documentation/mailpit/README.md
+      external: true
+    - source: helm
+      destination: "helm/mailpit/{{ context.cluster }}"
+      external: true
+    - source: servicedeployment.yaml.liquid
+      destination: "bootstrap/apps/mailpit/{{ context.cluster }}/servicedeployment.yaml"
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: devops
+  scmConnectionRef:
+    name: plural
+  title: "Set up Mailpit on {{ context.cluster }}"
+  message: |
+    Deploy Mailpit on {{ context.cluster }}. Follow documentation/mailpit/README.md
+    to allow test clients, capture a message and inspect it without a public ingress.
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Non-production cluster with NetworkPolicy enforcement.
