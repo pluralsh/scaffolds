@@ -10,6 +10,9 @@ spec:
   automations:
   - file: ../../setup/catalogs/data/airbyte.yaml
     context: ../contexts/airbyte.yaml
+  - file: ../../setup/catalogs/data/n8n.yaml
+    context: ../contexts/n8n-gcp.yaml
+    externalDir: ../../catalogs/data/n8n
   - file: ../../setup/catalogs/infra/cluster-fleet-setup.yaml
     context: ../contexts/cluster-fleet-aws.yaml
     externalDir: ../../catalogs/infra/cluster

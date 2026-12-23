@@ -1,0 +1,4 @@
+cluster: gcp
+cloud: gcp
+hostname: n8n-gcp.example.com
+region: us-central1

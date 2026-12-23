@@ -22,4 +22,3 @@ locals {
   region     = local.cluster_context.region
   network    = local.network_context.network
 }
-

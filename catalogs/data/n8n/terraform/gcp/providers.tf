@@ -20,4 +20,3 @@ terraform {
 provider "google" {}
 
 provider "plural" {}
-
