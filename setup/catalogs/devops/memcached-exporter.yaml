@@ -1,0 +1,57 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: memcached-exporter
+spec:
+  name: memcached-exporter
+  icon: https://raw.githubusercontent.com/cncf/artwork/main/projects/prometheus/icon/color/prometheus-icon-color.svg
+  identifier: mgmt
+  documentation: |
+    Monitor connections, evictions and memory use on one existing Memcached server.
+    Plural Telemetry discovers the exporter through Alloy pod annotations by default.
+    Choose ServiceMonitor instead if your collector uses the Prometheus Operator CRDs.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/devops/memcached-exporter
+    templates:
+    - source: README.md
+      destination: "documentation/memcached-exporter/{{ context.cluster }}/README.md"
+      external: true
+    - source: helm/values.yaml.liquid
+      destination: "helm/memcached-exporter/{{ context.cluster }}/values.yaml"
+      external: true
+    - source: servicedeployment.yaml.liquid
+      destination: "bootstrap/apps/memcached-exporter/{{ context.cluster }}/servicedeployment.yaml"
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: devops
+  scmConnectionRef:
+    name: plural
+  title: "Monitor Memcached on {{ context.cluster }}"
+  message: |
+    Deploys the Prometheus Memcached exporter for {{ context.address }} on {{ context.cluster }}.
+    The exporter uses a ClusterIP service in the memcached-exporter namespace.
+    See documentation/memcached-exporter/{{ context.cluster }}/README.md for scrape and target checks.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: The cluster from which to reach the Memcached server.
+  - name: address
+    type: STRING
+    documentation: |
+      DNS name and TCP port of one Memcached server, e.g. cache-0.cache.data.svc:11211.
+      Use a stable per-server address reachable from the memcached-exporter namespace.
+    validation:
+      regex: '^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?(\.[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?)+:([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])\z'
+  - name: serviceMonitor
+    type: BOOL
+    optional: true
+    default: "false"
+    documentation: |
+      Replace Alloy pod annotations with a ServiceMonitor. Requires monitoring.coreos.com/v1
+      and a collector that selects ServiceMonitors in the memcached-exporter namespace.

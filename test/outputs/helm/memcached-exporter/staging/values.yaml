@@ -1,0 +1,20 @@
+fullnameOverride: memcached-exporter
+
+extraArgs:
+  memcached.address: "cache-0.cache.data.svc:11211"
+
+service:
+  type: ClusterIP
+  port: 9150
+  portName: metrics
+
+podAnnotations:
+  k8s.grafana.com/scrape: "true"
+  k8s.grafana.com/metrics.portName: metrics
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi

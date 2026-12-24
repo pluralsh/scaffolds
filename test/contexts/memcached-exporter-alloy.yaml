@@ -1,0 +1,2 @@
+cluster: staging
+address: cache-0.cache.data.svc:11211

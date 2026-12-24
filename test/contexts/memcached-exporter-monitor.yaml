@@ -1,0 +1,3 @@
+cluster: prod
+address: sessions.cache.svc:11212
+serviceMonitor: true
