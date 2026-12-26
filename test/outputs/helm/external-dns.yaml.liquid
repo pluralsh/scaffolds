@@ -1,0 +1,27 @@
+provider:
+  name: azure
+
+# Keep the TXT owner stable across chart updates and unique to each cluster.
+txtOwnerId: plrl-{{ cluster.handle }}
+policy: upsert-only
+domainFilters:
+  - "example.org"
+
+serviceAccount:
+  annotations:
+    azure.workload.identity/client-id: {{ cluster.metadata.iam.external_dns }}
+
+# AKS selects pods for workload identity, not service accounts.
+podLabels:
+  azure.workload.identity/use: "true"
+extraVolumes:
+  - name: azure-config
+    secret:
+      secretName: "external-dns-azure"
+      items:
+        - key: azure.json
+          path: azure.json
+extraVolumeMounts:
+  - name: azure-config
+    mountPath: /etc/kubernetes
+    readOnly: true

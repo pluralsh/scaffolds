@@ -1,17 +1,16 @@
-
 apiVersion: deployments.plural.sh/v1alpha1
 kind: GlobalService
 metadata:
   name: external-dns
   namespace: infra
 spec:
-  {% if context.cloud == "aws" %}
+{%- if context.cloud == "aws" %}
   distro: EKS
-  {% elsif context.cloud == "gcp" %}
+{%- elsif context.cloud == "gcp" %}
   distro: GKE
-  {% elsif context.cloud == "azure" %}
+{%- elsif context.cloud == "azure" %}
   distro: AKS
-  {% endif %}
+{%- endif %}
   template:
     name: external-dns
     namespace: external-dns # note this for later
@@ -22,8 +21,8 @@ spec:
       name: infra # this should point to your `plural up` repo
       namespace: infra
     helm:
-      version: 8.3.8
+      version: "1.24.0"
       chart: external-dns
-      url: oci://registry-1.docker.io/bitnamicharts
+      url: https://kubernetes-sigs.github.io/external-dns/
       valuesFiles:
       - external-dns.yaml.liquid
