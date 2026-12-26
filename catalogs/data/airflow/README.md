@@ -1,10 +1,24 @@
 # Plural Airflow
 
-This is a baseline, prod ready Airflow installation using Plural.  It includes a few main components:
+This catalog configures Airflow on AWS with S3 task logs and Plural OIDC.
 
-* S3/GCS/etc to handle logs storage. 
-* RDS/Google Cloud Sql, Azure Flexible Server to handle postgres. This gives you a robust RDBMS service to hold Airflow's core transactional data.
-* Plural OIDC to handle authentication to Airflow. This uses Airflow's built in Fab security manager based oauth binding, configured directly in the helm chart.
+## Choose a metadata database
+
+The AWS stack provisions RDS in both modes. Set `metadataDatabase` each
+time you generate the catalog. A missing or unknown choice stops generation
+so a rerun cannot silently switch databases. For scripts that used the
+previous unmodified catalog, add `metadataDatabase: bundled` to the context.
+
+- Select `bundled` to keep the PostgreSQL instance included with the chart.
+- Select `rds` for a fresh installation to use the stack's PostgreSQL
+  endpoint and password. This disables the bundled PostgreSQL instance.
+  Rendering stops if either stack output is missing or blank.
+
+Before regenerating an existing deployment, check the current database and
+keep the same selection. Changing the selection can remove the bundled
+PostgreSQL workload. It does not copy data. Back up the source, migrate and
+verify the metadata, and review the generated values before switching.
+Retain any custom database settings in your infrastructure repository.
 
 ## Managing DAGs
 

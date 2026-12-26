@@ -37,7 +37,12 @@ spec:
   message: |
     Set up airflow on {{ context.cluster }} ({{ context.cloud }})
 
-    Will set up an airflow deployment, including object storage for logs and managed postgres setup
+    The stack provisions RDS in both modes. This change does not migrate data.
+    {% if context.metadataDatabase == 'rds' %}
+    This deployment will use RDS and disable bundled PostgreSQL. Verify any metadata migration before merging.
+    {% else %}
+    This deployment will use bundled PostgreSQL. Confirm this is the intended database before merging.
+    {% endif %}
 
     Plural Service: mgmt/apps
   configuration:
@@ -49,6 +54,14 @@ spec:
     documentation: Cloud provider you want to deploy airflow to.
     values:
     - aws
+  - name: metadataDatabase
+    type: ENUM
+    documentation: |
+      Match the current database when regenerating. Use bundled for the original chart default.
+      Select rds only for a new installation or after migrating and verifying the metadata.
+    values:
+    - bundled
+    - rds
   - name: bucket
     type: STRING
     documentation: The name of the S3/GCS/Azure Blob bucket you'll use for airflow logs. This must be globally unique.
