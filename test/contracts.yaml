@@ -54,6 +54,9 @@ spec:
   - file: ../../setup/catalogs/devops/plural-telemetry.yaml
     context: ../contexts/plural-telemetry-gcp.yaml
     externalDir: ../../catalogs/devops/plural-telemetry
+  - file: ../../setup/catalogs/devops/pyroscope.yaml
+    context: ../contexts/pyroscope.yaml
+    externalDir: ../../catalogs/devops/pyroscope
   - file: ../../setup/catalogs/devbox/devbox.yaml
     externalDir: ../../catalogs/devbox/devbox
     context: ../contexts/devbox-aws-karpenter.yaml

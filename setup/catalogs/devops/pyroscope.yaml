@@ -1,0 +1,58 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: pyroscope
+spec:
+  name: pyroscope
+  icon: https://raw.githubusercontent.com/grafana/pyroscope/v2.5.1/ui/public/icons/logo.svg
+  identifier: mgmt
+  documentation: |
+    Deploys a single Grafana Pyroscope profiling backend for a small cluster.
+    Requires a default StorageClass and a CNI that enforces NetworkPolicy.
+    Opt trusted client namespaces in with the pyroscope-client=true label.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/devops/pyroscope
+    templates:
+    - source: README.md
+      destination: documentation/pyroscope/README.md
+      external: true
+    - source: helm/values.yaml.liquid
+      destination: "helm/pyroscope/{{ context.cluster }}/values.yaml"
+      external: true
+    - source: servicedeployment.yaml.liquid
+      destination: "bootstrap/apps/pyroscope/{{ context.cluster }}/servicedeployment.yaml"
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: devops
+  scmConnectionRef:
+    name: plural
+  title: "Set up Grafana Pyroscope ({{ context.cluster }})"
+  message: |
+    Deploys a single Pyroscope instance on {{ context.cluster }} with a persistent volume.
+    See documentation/pyroscope/README.md for client access and verification.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: the cluster to deploy Pyroscope to
+  - name: volumeSize
+    type: ENUM
+    documentation: initial size of the ReadWriteOnce volume for profiles and metadata
+    default: 10Gi
+    values:
+    - 10Gi
+    - 25Gi
+    - 50Gi
+  - name: retention
+    type: ENUM
+    documentation: how long to retain profiles (one, three or seven days)
+    default: 24h
+    values:
+    - 24h
+    - 72h
+    - 168h
