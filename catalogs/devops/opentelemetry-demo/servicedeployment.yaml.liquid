@@ -10,7 +10,7 @@ spec:
   name: opentelemetry-demo
   namespace: otel-demo
   git:
-    folder: helm/opentelemetry-demo
+    folder: helm/opentelemetry-demo/{{ context.cluster }}
     ref: main
   repositoryRef:
     kind: GitRepository
@@ -22,5 +22,5 @@ spec:
     release: opentelemetry-demo
     url: https://open-telemetry.github.io/opentelemetry-helm-charts
     valuesFiles:
-    - opentelemetry-demo.yaml.liquid
-  cluster: {{ context.cluster }}
+    - opentelemetry-demo.yaml
+  cluster: "{{ context.cluster }}"

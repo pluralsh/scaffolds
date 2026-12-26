@@ -23,7 +23,7 @@ Deploy these catalogs to the target cluster first so the endpoints above exist:
 3. `prometheus` — VictoriaMetrics / vmagent for metrics storage.
 4. `elastic` — Elasticsearch + Filebeat for logs (optional; logs still work if present).
 
-If Tempo lives in a different namespace/cluster, update the `otlp/tempo` endpoint in `opentelemetry-demo.yaml.liquid`. Likewise for the shared collector endpoint.
+If Tempo lives in a different namespace/cluster, update the `otlp/tempo` endpoint in the generated `opentelemetry-demo.yaml` file for that cluster. Apply the same check to the shared collector endpoint.
 
 ## Configuration
 
@@ -31,6 +31,28 @@ If Tempo lives in a different namespace/cluster, update the `otlp/tempo` endpoin
 |-----------|-------------|
 | `cluster` | The Kubernetes cluster to deploy the demo to |
 | `hostname` | DNS name to expose the demo web store under (nginx ingress + cert-manager) |
+
+## Deploying to several clusters
+
+Each cluster reads its own values from
+`helm/opentelemetry-demo/<cluster>/opentelemetry-demo.yaml`.
+Set the storefront hostname separately for each cluster. The automation
+renders that hostname once. It writes plain YAML so the Collector chart can
+evaluate its own Helm expression for the span metrics connector.
+
+When updating existing values, check the Demo chart's metrics receiver.
+Charts 0.39.0, 0.40.9 and 0.40.10 use `spanmetrics`. Charts 0.41.0, 0.41.1,
+0.41.2, 0.42.8 and 0.43.1 use `span_metrics`. The traces exporter must use the same
+ID. The generated values follow the metrics receiver, even if a custom
+configuration declares both connector names. Keep one span metrics receiver
+on the main metrics pipeline. If you maintain an existing Liquid file,
+use the literal ID for your chart
+or switch to the generated YAML and update `valuesFiles` in the same change.
+
+Existing deployments that still point to the shared folder can keep using it.
+When migrating one, copy its custom values into the cluster folder and update
+the ServiceDeployment in the same change. Keep the shared file while any
+other deployment still references it.
 
 ## Accessing the demo
 
