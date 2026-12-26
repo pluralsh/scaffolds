@@ -4,7 +4,7 @@ metadata:
   name: logstash
 spec:
   count: 1
-  version: 8.16.0
+  version: 8.19.26
   elasticsearchRefs:
   - clusterName: upstream
     secretName: upstream-es-ref
