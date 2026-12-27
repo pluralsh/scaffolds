@@ -1,0 +1,51 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: kuberay
+spec:
+  name: kuberay
+  identifier: mgmt
+  icon: https://github.com/ray-project.png
+  documentation: |
+    Install the KubeRay operator in kuberay-system on one cluster. It watches only ray-jobs.
+    Prepare ray-jobs for a trusted team before sync. The operator needs access to workloads,
+    secrets and role bindings there. Check for overlapping operators and existing Ray CRDs.
+    By default a cluster administrator must supply the four CRDs from KubeRay 1.8.0.
+    This change does not launch any Ray jobs, head pods or GPU workers.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/data/kuberay
+    templates:
+    - source: README.md
+      destination: documentation/kuberay/README.md
+      external: true
+    - source: operator.yaml.liquid
+      destination: "bootstrap/apps/kuberay/{{ context.cluster }}/operator.yaml"
+      external: true
+    - source: values.yaml
+      destination: "helm/kuberay/{{ context.cluster }}/values.yaml"
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: data-engineering
+  scmConnectionRef:
+    name: plural
+  title: "Manage Ray jobs in ray-jobs on {{ context.cluster }}"
+  message: |
+    Add the KubeRay operator on {{ context.cluster }}.
+    Review CRD ownership, namespace permissions and prerequisites in documentation/kuberay/README.md.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Choose one cluster with a prepared ray-jobs namespace.
+  - name: installCrds
+    type: BOOL
+    optional: true
+    default: "false"
+    documentation: |
+      Include the four cluster-wide Ray CRDs from the chart only for an approved fresh installation.
+      Leave off if a platform team manages those CRDs. Never switch owners without a migration plan.
