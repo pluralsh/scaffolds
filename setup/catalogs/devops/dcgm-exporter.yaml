@@ -1,0 +1,54 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: dcgm-exporter
+spec:
+  name: dcgm-exporter
+  icon: https://github.com/NVIDIA.png
+  identifier: mgmt
+  documentation: |
+    Export NVIDIA GPU metrics to Prometheus on one cluster. The DaemonSet
+    targets Linux nodes labeled nvidia.com/gpu.present=true. Skip this
+    installation if GPU Operator already runs DCGM Exporter on those nodes.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/devops/dcgm-exporter
+    templates:
+    - source: README.md
+      destination: documentation/dcgm-exporter/README.md
+      external: true
+    - source: dcgm-exporter.yaml.liquid
+      destination: "bootstrap/apps/dcgm-exporter/{{ context.cluster }}.yaml"
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: devops
+  scmConnectionRef:
+    name: plural
+  title: "Install NVIDIA DCGM Exporter on {{ context.cluster }}"
+  message: |
+    Deploy the NVIDIA chart on {{ context.cluster }}. Check the GPU node
+    labels, runtime and scrape settings in documentation/dcgm-exporter/README.md.
+
+    Plural Service: mgmt/apps
+  confirmation:
+    text: Check the target GPU nodes before creating the PR.
+    checklist:
+    - label: "The nodes have a working NVIDIA runtime and no existing DCGM Exporter."
+    - label: "Cluster policy allows the chart's SYS_ADMIN capability and read-only kubelet pod-resources mount."
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Cluster with NVIDIA GPU nodes
+  - name: serviceMonitor
+    type: BOOL
+    optional: true
+    default: "false"
+    documentation: Create a ServiceMonitor only if the Prometheus Operator CRD is installed.
+  - name: nvidiaRuntime
+    type: BOOL
+    optional: true
+    default: "false"
+    documentation: Select the nvidia RuntimeClass if the default runtime cannot expose GPUs.
