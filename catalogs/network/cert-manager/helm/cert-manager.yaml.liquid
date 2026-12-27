@@ -1,0 +1,22 @@
+crds:
+  enabled: true
+  keep: true
+
+{%- if context.cloud == 'azure' %}
+podLabels:
+  azure.workload.identity/use: "true"
+
+{%- endif %}
+serviceAccount:
+  name: cert-manager
+  annotations:
+{%- if context.cloud == 'aws' %}
+    eks.amazonaws.com/role-arn: "{% raw %}{{ cluster.metadata.iam.cert_manager }}{% endraw %}"
+{%- elsif context.cloud == 'azure' %}
+    azure.workload.identity/client-id: "{% raw %}{{ cluster.metadata.iam.cert_manager }}{% endraw %}"
+{%- elsif context.cloud == 'gcp' %}
+    iam.gke.io/gcp-service-account: "{% raw %}{{ cluster.metadata.iam.cert_manager | default: cluster.metadata.iam.external_dns }}{% endraw %}"
+{%- endif %}
+securityContext:
+  fsGroup: 1000
+  runAsNonRoot: true

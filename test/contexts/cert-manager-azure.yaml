@@ -1,0 +1,4 @@
+cloud: azure
+email: platform+dns@example.org
+dnsZone: example.org
+resourceGroupName: production-dns

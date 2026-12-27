@@ -6,14 +6,25 @@ metadata:
 spec:
   cascade:
     delete: true
+  mgmt: false
+{%- if context.cloud == 'aws' %}
+  distro: EKS
+{%- elsif context.cloud == 'azure' %}
+  distro: AKS
+{%- elsif context.cloud == 'gcp' %}
+  distro: GKE
+{%- endif %}
   tags:
     role: workload
   template:
     name: cluster-issuers
     namespace: cert-manager
+    dependencies:
+    - name: cert-manager
     repositoryRef:
       kind: GitRepository
       name: infra
+      namespace: infra
     git:
       ref: main
       folder: services/cert-manager/issuers

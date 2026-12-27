@@ -8,6 +8,9 @@ spec:
     from: catalogs/data/airbyte
     to: test/outputs/catalogs/data/airbyte
   automations:
+  - file: ../../setup/catalogs/network/cert-manager.yaml
+    context: ../contexts/cert-manager-azure.yaml
+    externalDir: ../../catalogs/network/cert-manager
   - file: ../../setup/catalogs/data/airbyte.yaml
     context: ../contexts/airbyte.yaml
   - file: ../../setup/catalogs/infra/cluster-fleet-setup.yaml

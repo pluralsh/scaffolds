@@ -5,27 +5,29 @@ metadata:
 spec:
   acme:
     server: https://acme-v02.api.letsencrypt.org/directory
-    email: notifications@plural.sh # replace with an internal email if you want
-
+    email: {{ context.email | to_json }}
     privateKeySecretRef:
       name: dns01-private-key
-
-    # ACME DNS-01 provider configurations to verify domain
     solvers:
     - dns01:
-        {% if cluster.distro == 'EKS' %}
+{%- if context.cloud == 'aws' %}
         route53:
-          region: {{ context.region }}
-        {% endif %}
-        {% if cluster.distro == 'AKS' %}
+          region: "{% raw %}{{ cluster.metadata.region }}{% endraw %}"
+{%- elsif context.cloud == 'azure' %}
         azureDNS:
-          hostedZoneName: {{ context.dnsZone }}
-          resourceGroupName: {{ context.resourceGroupName }}
-          subscriptionID: {% raw %}{{ cluster.metadataa.subscription_id }}{% endraw %}
+{%- if context.dnsZone and context.dnsZone != '' %}
+          hostedZoneName: {{ context.dnsZone | to_json }}
+{%- endif %}
+{%- if context.resourceGroupName and context.resourceGroupName != '' %}
+          resourceGroupName: {{ context.resourceGroupName | to_json }}
+{%- else %}
+          resourceGroupName: "{% raw %}{{ cluster.metadata.resource_group_name }}{% endraw %}"
+{%- endif %}
+          subscriptionID: "{% raw %}{{ cluster.metadata.subscription_id }}{% endraw %}"
           environment: AzurePublicCloud
-        {% endif %}
-        {% if cluster.distro == 'GKE' %}
+          managedIdentity:
+            clientID: "{% raw %}{{ cluster.metadata.iam.cert_manager }}{% endraw %}"
+{%- elsif context.cloud == 'gcp' %}
         cloudDNS:
-          project: {{ cluster.metadata.project }}
-        {% endraw %}
-        {% endif %}
+          project: "{% raw %}{{ cluster.metadata.project }}{% endraw %}"
+{%- endif %}

@@ -6,7 +6,11 @@ spec:
   name: cert-manager
   icon: https://cert-manager.io/images/cert-manager-logo-icon.svg
   identifier: mgmt
-  documentation: Sets up cert manager for a kubernetes fleet in the given cloud
+  documentation: |
+    Install cert-manager and a Let's Encrypt DNS-01 ClusterIssuer on workload
+    clusters of one distribution. Requires DNS permissions via workload identity.
+    The generated paths are shared across this fleet. Review existing targets before
+    changing clouds because these GlobalServices have cascading deletion enabled.
   creates:
     git:
       ref: main
@@ -30,24 +34,28 @@ spec:
     name: network
   scmConnectionRef:
     name: plural  # you'll need to add this ScmConnection manually before this is functional
-  title: "Setting up cert manager on our fleet"
+  title: "Set up cert-manager on workload clusters"
   message: |
-    Set up cert manager for all workload clusters.  This also provisions a base dns01 issuer for reliable issuance relative
-    to the http01 solver.
+    Install cert-manager on {{ context.cloud }} workload clusters and configure the dns01
+    ClusterIssuer after the controller is healthy.
   configuration:
   - name: cloud
     type: ENUM
-    documentation: Cloud provider you want to deploy airbyte to.
+    documentation: Select the workload clusters to target (EKS, AKS or GKE).
     values:
     - aws
     - azure
     - gcp
   - name: email
     type: STRING
-    documentation: The email address to register with letsencrypt.  Cert issuance emails will be sent to this address.
+    documentation: Contact address for the Let's Encrypt ACME account.
+    validation:
+      regex: '^[^@{}\s]+@[^@{}\s]+\z'
   - name: dnsZone
     type: STRING
-    documentation: The DNS zone name to use for the cert manager issuer.
+    documentation: Azure DNS zone name. Leave blank for cert-manager to discover the zone.
+    validation:
+      regex: '^[A-Za-z0-9.-]+\z'
     optional: true
     condition:
       field: cloud
@@ -55,7 +63,9 @@ spec:
       value: 'azure'
   - name: resourceGroupName
     type: STRING
-    documentation: The resource group name to use for the cert manager issuer.
+    documentation: Azure DNS resource group. Defaults to the cluster resource group.
+    validation:
+      regex: '^[A-Za-z0-9_.()-]+\z'
     optional: true
     condition:
       field: cloud
