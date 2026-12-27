@@ -1,0 +1,3 @@
+cluster: gpu-prod
+serviceMonitor: true
+nvidiaRuntime: "true"
