@@ -1,0 +1,2 @@
+cluster: inference-gpu
+compute: nvidia

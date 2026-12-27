@@ -1,0 +1,52 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: ollama
+spec:
+  name: ollama
+  identifier: mgmt
+  icon: https://github.com/ollama.png
+  documentation: |
+    Run Ollama on one cluster for small local models. The default uses CPU and ephemeral
+    storage. No model is downloaded at startup. The API has no authentication.
+    Use a dedicated ollama namespace and a cluster that enforces NetworkPolicy.
+    Only trusted clients in that namespace should have the ollama-client=true label.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/data/ollama
+    templates:
+    - source: service.yaml.liquid
+      destination: "bootstrap/apps/ollama/{{ context.cluster }}/service.yaml"
+      external: true
+    - source: values.yaml.liquid
+      destination: "helm/ollama/{{ context.cluster }}/values.yaml"
+      external: true
+    - source: README.md
+      destination: documentation/ollama/README.md
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: data-engineering
+  scmConnectionRef:
+    name: plural
+  title: "Run Ollama on {{ context.cluster }}"
+  message: |
+    Install Ollama for local inference on {{ context.cluster }}.
+    Review client access and compute capacity in documentation/ollama/README.md before sync.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Choose a Linux cluster with network policy enforcement.
+  - name: compute
+    type: ENUM
+    default: cpu
+    values:
+    - cpu
+    - nvidia
+    documentation: |
+      Choose cpu for a small model or nvidia to reserve one nvidia.com/gpu device.
+      Check GPU availability and any autoscaling costs before opting in.

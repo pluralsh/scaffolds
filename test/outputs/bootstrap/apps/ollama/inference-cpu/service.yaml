@@ -1,0 +1,28 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: ollama-inference-cpu
+  namespace: apps
+spec:
+
+  name: ollama
+  namespace: ollama
+  cluster: "inference-cpu"
+  syncConfig:
+    createNamespace: true
+    deleteNamespace: false
+    enforceNamespace: true
+  git:
+    folder: helm/ollama/inference-cpu
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    url: https://helm.otwld.com/
+    chart: ollama
+    release: ollama
+    version: "1.98.0"
+    valuesFiles:
+    - values.yaml
