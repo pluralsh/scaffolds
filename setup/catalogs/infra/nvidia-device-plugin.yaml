@@ -1,0 +1,51 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: nvidia-device-plugin
+spec:
+  name: nvidia-device-plugin
+  identifier: mgmt
+  icon: https://github.com/NVIDIA.png
+  documentation: |
+    Advertise whole NVIDIA GPUs to Kubernetes on explicitly labeled Linux nodes.
+    Requires installed drivers, the NVIDIA Container Toolkit and a compatible runtime.
+    Skip clusters with an existing plugin, GPU Operator or provider-managed equivalent.
+    Review cluster RBAC, host paths and the unscheduled privileged MPS template before merge.
+    See the generated guide for the node label, smoke test and removal steps.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/infra/nvidia-device-plugin
+    templates:
+    - source: README.md
+      destination: documentation/nvidia-device-plugin/README.md
+      external: true
+    - source: service.yaml.liquid
+      destination: "bootstrap/apps/nvidia-device-plugin/{{ context.cluster }}/service.yaml"
+      external: true
+    - source: values.yaml.liquid
+      destination: "helm/nvidia-device-plugin/{{ context.cluster }}/values.yaml"
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: infra
+  scmConnectionRef:
+    name: plural
+  title: "Register NVIDIA GPUs on {{ context.cluster }}"
+  message: |
+    Install the NVIDIA device plugin on {{ context.cluster }}.
+    Review documentation/nvidia-device-plugin/README.md before opting in GPU nodes.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Choose one cluster with prepared NVIDIA GPU nodes.
+  - name: useNvidiaRuntimeClass
+    type: BOOL
+    optional: true
+    default: "false"
+    documentation: |
+      Use the existing nvidia RuntimeClass for plugin pods.
+      Leave off when the NVIDIA runtime is already the default.

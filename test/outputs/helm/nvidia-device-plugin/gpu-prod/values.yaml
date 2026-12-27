@@ -1,0 +1,32 @@
+# An administrator opts in prepared hosts independently of automatic discovery.
+nodeSelector:
+  kubernetes.io/os: linux
+  plural.sh/nvidia-device-plugin: enabled
+
+# The chart also emits an MPS daemon requiring mps.capable=true.
+# Exclude those nodes from both daemons in this whole-GPU installation.
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: nvidia.com/mps.capable
+          operator: NotIn
+          values: ["true"]
+tolerations:
+- key: nvidia.com/gpu
+  operator: Exists
+  effect: NoSchedule
+
+componentSelectorLabels:
+  enabled: true
+failOnInitError: true
+deviceListStrategy: envvar
+runtimeClassName: nvidia
+migStrategy: none
+gfd:
+  enabled: false
+nfd:
+  enabled: false
+mps:
+  enableHostPID: false
