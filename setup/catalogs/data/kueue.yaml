@@ -1,0 +1,49 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: kueue
+spec:
+  name: kueue
+  identifier: mgmt
+  icon: https://github.com/kubernetes-sigs.png
+  documentation: |
+    Install Kueue for batch Jobs on one Kubernetes 1.35+ cluster without an existing Kueue installation.
+    Requires cluster-wide permissions for CRDs, RBAC, admission webhooks and the visibility API,
+    including a RoleBinding in kube-system. Review these permissions before merging.
+    After installation, opt in workload namespaces and configure quotas and queues separately.
+    No workloads, GPUs or quota are provisioned by this PR.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/data/kueue
+    templates:
+    - source: README.md
+      destination: documentation/kueue/README.md
+      external: true
+    - source: kueue.yaml.liquid
+      destination: "bootstrap/apps/kueue/{{ context.cluster }}/kueue.yaml"
+      external: true
+    - source: values.yaml.liquid
+      destination: "helm/kueue/{{ context.cluster }}/values.yaml"
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: data-engineering
+  scmConnectionRef:
+    name: plural
+  title: "Set up Kueue on {{ context.cluster }}"
+  message: |
+    Install the Kueue controller and admission webhooks on {{ context.cluster }}.
+    Review cluster permissions and follow documentation/kueue/README.md to enroll a workload namespace.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Target cluster for the Kueue installation.
+  - name: standby
+    type: BOOL
+    optional: true
+    default: "false"
+    documentation: Run a second controller replica and keep at least one available during voluntary disruptions. Prefer separate nodes when capacity permits.

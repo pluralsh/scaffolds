@@ -1,0 +1,26 @@
+controllerManager:
+  replicas: 1
+
+managerConfig:
+  mode: structured
+  structuredOverrides:
+    integrations:
+      frameworks: ["batch/job"]
+    manageJobsWithoutQueueName: false
+    managedJobsNamespaceSelector:
+      matchLabels:
+        kueue-managed: "true"
+      matchExpressions:
+      - key: kubernetes.io/metadata.name
+        operator: NotIn
+        values: [kube-system, kueue-system]
+
+# A default LocalQueue could otherwise add a queue name during admission.
+integrationWebhooks:
+  objectSelector:
+    matchExpressions:
+    - key: kueue.x-k8s.io/queue-name
+      operator: Exists
+    - key: kueue.x-k8s.io/queue-name
+      operator: NotIn
+      values: [""]

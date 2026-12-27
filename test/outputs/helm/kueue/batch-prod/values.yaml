@@ -1,0 +1,37 @@
+controllerManager:
+  replicas: 2
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+  topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/instance: kueue
+        control-plane: controller-manager
+
+managerConfig:
+  mode: structured
+  structuredOverrides:
+    integrations:
+      frameworks: ["batch/job"]
+    manageJobsWithoutQueueName: false
+    managedJobsNamespaceSelector:
+      matchLabels:
+        kueue-managed: "true"
+      matchExpressions:
+      - key: kubernetes.io/metadata.name
+        operator: NotIn
+        values: [kube-system, kueue-system]
+
+# A default LocalQueue could otherwise add a queue name during admission.
+integrationWebhooks:
+  objectSelector:
+    matchExpressions:
+    - key: kueue.x-k8s.io/queue-name
+      operator: Exists
+    - key: kueue.x-k8s.io/queue-name
+      operator: NotIn
+      values: [""]

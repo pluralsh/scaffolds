@@ -1,0 +1,2 @@
+cluster: batch-prod
+standby: true
