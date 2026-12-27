@@ -1,0 +1,26 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: dcgm-exporter-{{ context.cluster }}
+  namespace: apps
+spec:
+  name: dcgm-exporter
+  namespace: dcgm-exporter
+  cluster: "{{ context.cluster }}"
+  helm:
+    url: https://nvidia.github.io/dcgm-exporter/helm-charts
+    chart: dcgm-exporter
+    release: dcgm-exporter
+    version: "4.10.0"
+    values:
+      nodeSelector:
+        kubernetes.io/os: linux
+        nvidia.com/gpu.present: "true"
+      tolerations:
+      - key: nvidia.com/gpu
+        operator: Exists
+        effect: NoSchedule
+      serviceMonitor:
+        enabled: {% if context.serviceMonitor == true or context.serviceMonitor == "true" %}true{% else %}false{% endif %}
+{% if context.nvidiaRuntime == true or context.nvidiaRuntime == "true" %}      runtimeClassName: nvidia
+{% endif -%}
