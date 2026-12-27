@@ -1,0 +1,24 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: nvidia-device-plugin-gpu-prod
+  namespace: apps
+spec:
+
+  name: nvidia-device-plugin
+  namespace: nvidia-device-plugin
+  cluster: "gpu-prod"
+  git:
+    folder: helm/nvidia-device-plugin/gpu-prod
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    chart: nvidia-device-plugin
+    release: nvidia-device-plugin
+    version: "0.20.2"
+    url: https://nvidia.github.io/k8s-device-plugin
+    valuesFiles:
+    - values.yaml
