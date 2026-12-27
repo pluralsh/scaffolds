@@ -4,7 +4,7 @@ output "db_pg" {
 
 output "db_name" {
   description = "The name of the database"
-  value       = var.name
+  value       = var.db_name
 }
 
 output "db_user" {

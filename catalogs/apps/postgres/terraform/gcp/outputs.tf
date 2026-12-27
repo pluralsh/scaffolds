@@ -8,7 +8,7 @@ output "public_ip_address" {
 
 output "db_name" {
   description = "The name of the database"
-  value       = var.name
+  value       = var.db_name
 }
 
 output "db_user" {
