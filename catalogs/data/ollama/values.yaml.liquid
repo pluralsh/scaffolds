@@ -1,0 +1,74 @@
+ollama:
+  gpu:
+    enabled: {% if context.compute == "nvidia" %}true{% else %}false{% endif %}
+    type: nvidia
+    number: 1
+  mountPath: /home/ollama
+
+# Keep keys and the model cache in the non-root user's emptyDir.
+persistentVolume:
+  enabled: false
+extraEnv:
+- name: HOME
+  value: /home/ollama
+- name: OLLAMA_NO_CLOUD
+  value: "1"
+- name: OLLAMA_NUM_PARALLEL
+  value: "1"
+- name: OLLAMA_MAX_LOADED_MODELS
+  value: "1"
+{% unless context.compute == "nvidia" %}
+# The image defaults to all devices on hosts using the NVIDIA runtime.
+- name: NVIDIA_VISIBLE_DEVICES
+  value: "void"
+{% endunless %}
+nodeSelector:
+  kubernetes.io/os: linux
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+    ephemeral-storage: 1Gi
+  limits:
+    cpu: "4"
+    memory: 6Gi
+    ephemeral-storage: 8Gi
+serviceAccount:
+  automount: false
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+
+service:
+  type: ClusterIP
+# The chart's test Pod lacks the client label required below.
+tests:
+  enabled: false
+extraObjects:
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    name: ollama-clients
+    namespace: ollama
+  spec:
+    podSelector:
+      matchLabels:
+        app.kubernetes.io/name: ollama
+        app.kubernetes.io/instance: ollama
+    policyTypes: [Ingress]
+    ingress:
+    - from:
+      - podSelector:
+          matchLabels:
+            ollama-client: "true"
+      ports:
+      - protocol: TCP
+        port: 11434
