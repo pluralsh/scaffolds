@@ -9,10 +9,11 @@ spec:
   updates:
     yamlOverlays:
     - file: "bootstrap/flows/{{ context.flow }}.yaml"
+      templated: true
       yaml: |
         spec:
           configuration:
-            {{ context.pipeline.stage.name}}Tag: {{ context.tag }}
+            {{ context.pipeline.stage.name }}Tag: '{{ context.tag }}'
   scmConnectionRef:
     name: plural
   title: "Updating {{ context.flow }} {{ context.pipeline.stage.name }} service to use {{ context.tag }}"

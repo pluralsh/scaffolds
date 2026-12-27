@@ -1,7 +1,7 @@
 {% raw %}
 image:
   repository: {{ configuration.flowRegistry }}
-  tag: {{ configuration.flowTag }}
+  tag: '{{ configuration.flowTag }}'
 
 secrets:
   POSTGRES_URL: {{ imports[configuration.stackName].db_url }}
