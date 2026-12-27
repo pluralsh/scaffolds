@@ -10,6 +10,12 @@ spec:
   automations:
   - file: ../../setup/catalogs/data/airbyte.yaml
     context: ../contexts/airbyte.yaml
+  - file: ../../setup/catalogs/data/kueue.yaml
+    context: ../contexts/kueue.yaml
+    externalDir: ../../catalogs/data/kueue
+  - file: ../../setup/catalogs/data/kueue.yaml
+    context: ../contexts/kueue-standby.yaml
+    externalDir: ../../catalogs/data/kueue
   - file: ../../setup/catalogs/infra/cluster-fleet-setup.yaml
     context: ../contexts/cluster-fleet-aws.yaml
     externalDir: ../../catalogs/infra/cluster
