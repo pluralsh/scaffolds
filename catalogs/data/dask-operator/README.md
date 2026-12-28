@@ -52,14 +52,18 @@ kubectl -n dask wait --for=jsonpath='{.status.jobStatus}'=Successful \
 kubectl -n dask logs dask-smoke-runner
 ```
 
-Expect `sum of squares = 285`. The operator removes the job cluster on
-completion. If the wait times out, inspect the job, Pod events and operator
-logs for quota, image pull or DNS errors. Remove the example after checking
-the logs. Keep the policy until the Pods are gone.
+Expect `sum of squares = 285`. The job assigns five squares to each worker
+and requires both sets of results. If the wait times out, inspect the job,
+Pod events and operator logs for quota, image pull or DNS errors.
+
+After checking the logs, remove the example. The operator requests cluster
+deletion when the job finishes, but Pods may still be terminating. Keep
+the policy until all example Pods are gone.
 
 ```sh
-kubectl -n dask delete daskjob dask-smoke --cascade=foreground
-kubectl -n dask delete networkpolicy dask-smoke
+kubectl -n dask delete daskjob dask-smoke --cascade=foreground &&
+  kubectl -n dask wait --for=delete pod -l dask.org/cluster-name=dask-smoke --timeout=120s &&
+  kubectl -n dask delete networkpolicy dask-smoke
 ```
 
 Before removing the service, finish and remove Dask workloads in this

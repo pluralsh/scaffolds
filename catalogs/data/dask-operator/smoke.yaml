@@ -41,7 +41,17 @@ spec:
 
           with Client(os.environ["DASK_SCHEDULER_ADDRESS"], timeout="120s") as client:
               client.wait_for_workers(2, timeout=120)
-              squares = client.map(pow, range(10), [2] * 10)
+              workers = sorted(client.scheduler_info()["workers"])
+              if len(workers) != 2:
+                  raise RuntimeError(f"Expected two workers, found {len(workers)}")
+              # Require both workers to compute fresh results on every run.
+              squares = [
+                  client.submit(
+                      pow, i, 2, workers=[workers[i % 2]],
+                      allow_other_workers=False, pure=False,
+                  )
+                  for i in range(10)
+              ]
               result = client.submit(sum, squares).result(timeout=60)
               if result != 285:
                   raise RuntimeError(f"Unexpected result {result}")
