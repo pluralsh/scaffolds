@@ -1,0 +1,29 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: trino-analytics-lab
+  namespace: apps
+spec:
+
+  name: trino
+  namespace: trino
+  cluster: "analytics-lab"
+  syncConfig:
+    createNamespace: true
+    deleteNamespace: false
+    enforceNamespace: true
+  git:
+    folder: helm/trino/analytics-lab
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    url: https://trinodb.github.io/charts/
+    chart: trino
+    release: trino
+    version: "1.45.0"
+    ignoreHooks: true
+    valuesFiles:
+    - values.yaml

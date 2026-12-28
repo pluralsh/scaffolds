@@ -75,3 +75,9 @@ spec:
   - file: ../../setup/catalogs/devbox/devbox-device.yaml
     context: ../contexts/devbox-device.yaml
     externalDir: ../../catalogs/devbox/devbox-device
+  - file: ../../setup/catalogs/data/trino.yaml
+    context: ../contexts/trino.yaml
+    externalDir: ../../catalogs/data/trino
+  - file: ../../setup/catalogs/data/trino.yaml
+    context: ../contexts/trino-distributed.yaml
+    externalDir: ../../catalogs/data/trino
