@@ -1,0 +1,55 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: milvus
+spec:
+  name: milvus
+  identifier: mgmt
+  icon: https://milvus.io/favicon.ico
+  documentation: |
+    Run Milvus Standalone for vector search in a dedicated milvus namespace.
+    Prepare the milvus-bootstrap Secret and a NetworkPolicy-capable cluster.
+    The default storage option requires an existing milvus-data claim.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/data/milvus
+    templates:
+    - source: service.yaml.liquid
+      destination: "bootstrap/apps/milvus/{{ context.cluster }}/service.yaml"
+      external: true
+    - source: values.yaml.liquid
+      destination: "helm/milvus/{{ context.cluster }}/values.yaml"
+      external: true
+    - source: access.yaml
+      destination: "services/apps/milvus/{{ context.cluster }}/access.yaml"
+      external: true
+    - source: README.md
+      destination: documentation/milvus/README.md
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: data-engineering
+  scmConnectionRef:
+    name: plural
+  title: "Deploy Milvus Standalone on {{ context.cluster }}"
+  message: |
+    Install one CPU-only Milvus instance on {{ context.cluster }}.
+    Before merging, review the Secret, storage and network requirements
+    in documentation/milvus/README.md.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Select a trusted Linux cluster with 4 CPUs and 8 GiB available on one node.
+  - name: storage
+    type: ENUM
+    default: existing-claim
+    values:
+    - existing-claim
+    - ephemeral
+    documentation: |
+      Mount the precreated milvus-data PVC or opt into a disposable emptyDir.
+      Ephemeral data is lost whenever the Pod is replaced.
