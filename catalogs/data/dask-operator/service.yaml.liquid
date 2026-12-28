@@ -1,0 +1,31 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: dask-operator-{{ context.cluster }}
+  namespace: apps
+spec:
+{% if context.ai %}
+  agentId: {{ context.ai.session.agent_id | to_json }}
+{% endif %}
+  name: dask-operator
+  namespace: dask
+  cluster: {{ context.cluster | to_json }}
+  syncConfig:
+    createNamespace: true
+    deleteNamespace: false
+    enforceNamespace: true
+  git:
+    folder: helm/dask-operator/{{ context.cluster }}
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    url: https://helm.dask.org/
+    chart: dask-kubernetes-operator
+    release: dask-operator
+    version: "2026.3.0"
+    ignoreCrds: true
+    valuesFiles:
+    - values.yaml

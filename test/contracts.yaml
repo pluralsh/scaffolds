@@ -75,3 +75,6 @@ spec:
   - file: ../../setup/catalogs/devbox/devbox-device.yaml
     context: ../contexts/devbox-device.yaml
     externalDir: ../../catalogs/devbox/devbox-device
+  - file: ../../setup/catalogs/data/dask-operator.yaml
+    context: ../contexts/dask-operator.yaml
+    externalDir: ../../catalogs/data/dask-operator

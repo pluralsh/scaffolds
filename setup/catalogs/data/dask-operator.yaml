@@ -1,0 +1,46 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: dask-operator
+spec:
+  name: dask-operator
+  identifier: mgmt
+  icon: https://avatars.githubusercontent.com/u/17131925?s=200
+  documentation: |
+    Run the Dask Kubernetes Operator in a dedicated dask namespace.
+    Requires the four Dask CRDs to be installed separately by a cluster admin.
+    Includes an optional two-worker example job in the documentation directory.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/data/dask-operator
+    templates:
+    - source: service.yaml.liquid
+      destination: "bootstrap/apps/dask-operator/{{ context.cluster }}/service.yaml"
+      external: true
+    - source: values.yaml
+      destination: "helm/dask-operator/{{ context.cluster }}/values.yaml"
+      external: true
+    - source: README.md
+      destination: documentation/dask-operator/README.md
+      external: true
+    - source: smoke.yaml
+      destination: documentation/dask-operator/smoke.yaml
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: data-engineering
+  scmConnectionRef:
+    name: plural
+  title: "Install the Dask Kubernetes Operator on {{ context.cluster }}"
+  message: |
+    Manage Dask workloads in the dask namespace on {{ context.cluster }}.
+    Before merging, check the CRD version and operator ownership as described
+    in documentation/dask-operator/README.md.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Select a trusted Linux cluster with the Dask 2026.3.0 CRDs.

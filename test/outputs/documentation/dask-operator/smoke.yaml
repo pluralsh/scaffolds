@@ -1,0 +1,104 @@
+# Apply only in a dedicated namespace with NetworkPolicy enforcement.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dask-smoke
+  namespace: dask
+spec:
+  podSelector:
+    matchLabels:
+      dask.org/cluster-name: dask-smoke
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          dask.org/cluster-name: dask-smoke
+---
+apiVersion: kubernetes.dask.org/v1
+kind: DaskJob
+metadata:
+  name: dask-smoke
+  namespace: dask
+spec:
+  job:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      activeDeadlineSeconds: 360
+      containers:
+      - name: runner
+        image: daskdev/dask:2026.11.0-py3.12@sha256:2d1a3314cb0aa78454c8965af407277993b7d212890537767ea15b1d64d4cf22
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {memory: 512Mi}
+        args:
+        - python
+        - -c
+        - |
+          import os
+          from distributed import Client
+
+          with Client(os.environ["DASK_SCHEDULER_ADDRESS"], timeout="120s") as client:
+              client.wait_for_workers(2, timeout=120)
+              workers = sorted(client.scheduler_info()["workers"])
+              if len(workers) != 2:
+                  raise RuntimeError(f"Expected two workers, found {len(workers)}")
+              # Require both workers to compute fresh results on every run.
+              squares = [
+                  client.submit(
+                      pow, i, 2, workers=[workers[i % 2]],
+                      allow_other_workers=False, pure=False,
+                  )
+                  for i in range(10)
+              ]
+              result = client.submit(sum, squares).result(timeout=60)
+              if result != 285:
+                  raise RuntimeError(f"Unexpected result {result}")
+              print(f"sum of squares = {result}")
+  cluster:
+    spec:
+      scheduler:
+        service:
+          type: ClusterIP
+          selector:
+            dask.org/cluster-name: dask-smoke
+            dask.org/component: scheduler
+          ports:
+          - name: tcp-comm
+            port: 8786
+            targetPort: tcp-comm
+        spec:
+          automountServiceAccountToken: false
+          containers:
+          - name: scheduler
+            image: daskdev/dask:2026.11.0-py3.12@sha256:2d1a3314cb0aa78454c8965af407277993b7d212890537767ea15b1d64d4cf22
+            args: [dask, scheduler, --no-dashboard]
+            ports:
+            - name: tcp-comm
+              containerPort: 8786
+            readinessProbe:
+              tcpSocket:
+                port: tcp-comm
+            resources:
+              requests: {cpu: 100m, memory: 256Mi}
+              limits: {memory: 512Mi}
+      worker:
+        replicas: 2
+        spec:
+          automountServiceAccountToken: false
+          containers:
+          - name: worker
+            image: daskdev/dask:2026.11.0-py3.12@sha256:2d1a3314cb0aa78454c8965af407277993b7d212890537767ea15b1d64d4cf22
+            args:
+            - dask
+            - worker
+            - $(DASK_SCHEDULER_ADDRESS)
+            - --name
+            - $(DASK_WORKER_NAME)
+            - --nthreads=1
+            - --memory-limit=512MiB
+            - --no-dashboard
+            resources:
+              requests: {cpu: 250m, memory: 512Mi}
+              limits: {memory: 1Gi}

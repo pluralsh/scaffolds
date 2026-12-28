@@ -1,0 +1,19 @@
+fullnameOverride: dask-operator
+# Keep the watch scope and the Role aligned with the ServiceDeployment.
+rbac:
+  cluster: false
+kopfArgs:
+- --namespace=dask
+- --standalone
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+# Bound the size of individual bursts when a worker group scales up.
+workerAllocation:
+  size: 5
+  delay: 1
