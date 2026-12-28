@@ -33,8 +33,15 @@ metadata:
   namespace: ray-jobs
 spec:
   submissionMode: HTTPMode
-  entrypoint: >-
-    python -c 'import ray; ray.init(address="auto"); print(ray.get(ray.remote(lambda: 6 * 7).remote()))'
+  entrypoint: |-
+    python -c '
+    import ray
+    ray.init(address="auto")
+    result = ray.get(ray.remote(lambda: 6 * 7).remote())
+    if result != 42:
+        raise SystemExit(f"unexpected result: {result}")
+    print(result)
+    '
   activeDeadlineSeconds: 600
   shutdownAfterJobFinishes: true
   ttlSecondsAfterFinished: 60
@@ -61,6 +68,10 @@ kubectl create -f ray-check.yaml
 kubectl -n ray-jobs get rayjob cpu-check -w
 ```
 
-Look for job status `SUCCEEDED`. The job requests cleanup of its RayCluster after completion. Stop watching, check the events if needed and delete the example with `kubectl -n ray-jobs delete rayjob cpu-check`.
+Look for job status `SUCCEEDED`. The driver exits nonzero if the remote task returns anything other than 42. The job requests cleanup of its RayCluster after completion.
+
+If the head stalls or job submission fails with `pthread_create` errors, check the Pod PID limit. Threads count toward it even with a one-CPU quota. In an isolated Docker test on a host with 24 logical CPUs, the head failed to start with a limit of 500. One successful run peaked at 1,013 tasks, and consecutive submissions reached a limit of 1,024. Leave headroom for variation across nodes.
+
+Stop watching, check the events if needed and delete the example with `kubectl -n ray-jobs delete rayjob cpu-check`.
 
 Drain workloads and wait for their cleanup before retiring the operator. Keep shared CRDs in place. Deleting a CRD deletes its resources across namespaces.
