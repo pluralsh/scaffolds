@@ -1,0 +1,70 @@
+# Trino 484, Linux amd64 and arm64.
+image:
+  digest: sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1
+server:
+  workers: 2
+  config:
+    query:
+      maxMemory: "1GB"
+catalogs:
+  tpcds: null
+  tpch: |
+    connector.name=tpch
+    tpch.splits-per-node=4
+
+coordinator:
+  deployment:
+    # Avoid overlapping discovery servers during upgrades.
+    strategy:
+      type: Recreate
+  config:
+    nodeScheduler:
+      includeCoordinator: false
+    query: &query
+      maxMemoryPerNode: 512MB
+    memory: &memory
+      heapHeadroomPerNode: 512MB
+  jvm: &jvm
+    maxHeapSize: 2G
+  # Chart 1.45.0 omits its JDK-8329528 workaround when using a digest.
+  additionalJVMConfig: &jvmFlags
+  - -XX:+UnlockDiagnosticVMOptions
+  - -XX:G1NumCollectionsKeepPinned=10000000
+  resources: &resources
+    requests:
+      cpu: "1"
+      memory: 3Gi
+    limits:
+      cpu: "2"
+      memory: 3Gi
+  nodeSelector: &linux
+    kubernetes.io/os: linux
+worker:
+  config:
+    query: *query
+    memory: *memory
+  jvm: *jvm
+  additionalJVMConfig: *jvmFlags
+  resources: *resources
+  nodeSelector: *linux
+
+service:
+  type: ClusterIP
+networkPolicy:
+  enabled: true
+securityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+serviceAccount:
+  name: trino
+# Keep a newline after the document separator in the chart's tpl output.
+extraManifests:
+- |
+
+  apiVersion: v1
+  kind: ServiceAccount
+  metadata:
+    name: trino
+    namespace: trino
+  automountServiceAccountToken: false

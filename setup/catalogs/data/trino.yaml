@@ -1,0 +1,51 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: trino
+spec:
+  name: trino
+  identifier: mgmt
+  icon: https://trino.io/assets/trino.png
+  documentation: |
+    Run Trino SQL against generated TPC-H data in a dedicated trino namespace.
+    Choose a trusted Linux cluster with NetworkPolicy enforcement. This sandbox
+    has no client authentication or TLS. Do not attach private data sources.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/data/trino
+    templates:
+    - source: service.yaml.liquid
+      destination: "bootstrap/apps/trino/{{ context.cluster }}/service.yaml"
+      external: true
+    - source: values.yaml.liquid
+      destination: "helm/trino/{{ context.cluster }}/values.yaml"
+      external: true
+    - source: README.md
+      destination: documentation/trino/README.md
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: data-engineering
+  scmConnectionRef:
+    name: plural
+  title: "Deploy Trino on {{ context.cluster }}"
+  message: |
+    Install Trino with the TPC-H connector on {{ context.cluster }}.
+    Review capacity and network prerequisites in documentation/trino/README.md.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Select a cluster with a dedicated trino namespace and an enforcing CNI.
+  - name: topology
+    type: ENUM
+    default: single-node
+    values:
+    - single-node
+    - distributed
+    documentation: |
+      Single node runs SQL on the coordinator (3 GiB). Distributed uses a
+      dedicated coordinator and two workers (9 GiB total).

@@ -1,0 +1,31 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: trino-{{ context.cluster }}
+  namespace: apps
+spec:
+{% if context.ai %}
+  agentId: {{ context.ai.session.agent_id | to_json }}
+{% endif %}
+  name: trino
+  namespace: trino
+  cluster: {{ context.cluster | to_json }}
+  syncConfig:
+    createNamespace: true
+    deleteNamespace: false
+    enforceNamespace: true
+  git:
+    folder: helm/trino/{{ context.cluster }}
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    url: https://trinodb.github.io/charts/
+    chart: trino
+    release: trino
+    version: "1.45.0"
+    ignoreHooks: true
+    valuesFiles:
+    - values.yaml
