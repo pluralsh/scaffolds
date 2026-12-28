@@ -64,6 +64,11 @@ extraConfigFiles:
       security:
         authorizationEnabled: true
         adminAuthEnabled: true
+    # The chart's explicit /var/lib/milvus/wp requires a pre-existing directory.
+    # Let Milvus create wp under localStorage.path on an empty volume.
+    woodpecker:
+      storage:
+        rootPath: default
   embedEtcd.yaml: |
     listen-client-urls: http://127.0.0.1:2379
     advertise-client-urls: http://127.0.0.1:2379

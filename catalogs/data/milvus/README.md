@@ -39,10 +39,19 @@ no PVC. Monitor free space on `/var/lib/milvus`, which holds metadata, vector
 data and the log. The ephemeral limit includes container logs and writable
 layers. Pod replacement destroys all ephemeral data.
 
+The chart sets an explicit log directory that must already exist. This
+catalog uses the [Milvus default](https://github.com/milvus-io/milvus/blob/v3.0.8/configs/milvus.yaml)
+so Milvus creates `/var/lib/milvus/data/wp` on first use. Before reusing
+a volume, verify that its log path matches. Do not switch a database with
+an existing log at `/var/lib/milvus/wp` to this path without a migration.
+
 ## Verify
 
 On the target cluster, wait for the `/healthz` readiness check. If the Pod
 stays pending, check resource quotas, Secret keys and the claim's events.
+Run the write check below even if the Pod is ready. If collection creation
+times out, check the standalone logs for a missing Woodpecker directory
+or a disk watermark warning and check free space on the data volume.
 
 ```sh
 kubectl -n milvus rollout status deployment/milvus-standalone
