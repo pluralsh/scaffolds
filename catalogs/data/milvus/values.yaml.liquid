@@ -1,0 +1,97 @@
+# Milvus 3.0.8, Linux amd64 and arm64.
+image:
+  all:
+    tag: v3.0.8@sha256:39abb1ad0b8672e97c2ed9befad7cae08bbc02e78c5e78bbd20f2d192dbad470
+cluster:
+  enabled: false
+standalone:
+  persistence:
+    enabled: {% if context.storage == "ephemeral" %}false{% else %}true{% endif %}
+    persistentVolumeClaim:
+      existingClaim: milvus-data
+  # The default nested emptyDir would hide the local vector data on the PVC.
+  disk:
+    enabled: false
+  resources:
+    requests:
+      cpu: "4"
+      memory: 8Gi
+      ephemeral-storage: {% if context.storage == "ephemeral" %}10Gi{% else %}1Gi{% endif %}
+    limits:
+      cpu: "4"
+      memory: 8Gi
+      ephemeral-storage: {% if context.storage == "ephemeral" %}20Gi{% else %}2Gi{% endif %}
+  extraEnv:
+  - name: DEPLOY_MODE
+    value: STANDALONE
+  - name: ETCD_USE_EMBED
+    value: "true"
+  - name: ETCD_DATA_DIR
+    value: /var/lib/milvus/etcd
+  - name: ETCD_CONFIG_PATH
+    value: /milvus/configs/embedEtcd.yaml
+  - name: COMMON_STORAGETYPE
+    value: local
+  - name: COMMON_SECURITY_DEFAULTROOTPASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: milvus-bootstrap
+        key: password
+  messageQueue: woodpecker
+streaming:
+  woodpecker:
+    embedded: true
+    storage:
+      type: local
+pulsarv3:
+  enabled: false
+etcd:
+  enabled: false
+externalEtcd:
+  enabled: true
+  endpoints:
+  - 127.0.0.1:2379
+minio:
+  enabled: false
+  # The chart still renders these fields into default.yaml in local mode.
+  accessKey: ""
+  secretKey: ""
+  tls:
+    enabled: false
+extraConfigFiles:
+  user.yaml: |
+    common:
+      security:
+        authorizationEnabled: true
+        adminAuthEnabled: true
+  embedEtcd.yaml: |
+    listen-client-urls: http://127.0.0.1:2379
+    advertise-client-urls: http://127.0.0.1:2379
+    quota-backend-bytes: 4294967296
+    auto-compaction-mode: revision
+    auto-compaction-retention: "1000"
+volumeMounts:
+- name: milvus-config
+  mountPath: /milvus/configs/embedEtcd.yaml
+  subPath: embedEtcd.yaml
+  readOnly: true
+
+nodeSelector:
+  kubernetes.io/os: linux
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 999
+  runAsGroup: 999
+  fsGroup: 999
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+serviceAccount:
+  name: milvus
+service:
+  type: ClusterIP
+metrics:
+  enabled: false

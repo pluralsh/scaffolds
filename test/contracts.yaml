@@ -75,3 +75,9 @@ spec:
   - file: ../../setup/catalogs/devbox/devbox-device.yaml
     context: ../contexts/devbox-device.yaml
     externalDir: ../../catalogs/devbox/devbox-device
+  - file: ../../setup/catalogs/data/milvus.yaml
+    context: ../contexts/milvus.yaml
+    externalDir: ../../catalogs/data/milvus
+  - file: ../../setup/catalogs/data/milvus.yaml
+    context: ../contexts/milvus-ephemeral.yaml
+    externalDir: ../../catalogs/data/milvus

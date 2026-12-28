@@ -1,0 +1,40 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: milvus-vectors-dev
+  namespace: apps
+spec:
+
+  name: milvus
+  namespace: milvus
+  cluster: "vectors-dev"
+  syncConfig:
+    createNamespace: true
+    deleteNamespace: false
+    enforceNamespace: true
+  git:
+    folder: helm/milvus/vectors-dev
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    url: https://zilliztech.github.io/milvus-helm/
+    chart: milvus
+    release: milvus
+    version: "5.0.38"
+    valuesFiles:
+    - values.yaml
+  sources:
+  - path: access
+    git:
+      folder: services/apps/milvus/vectors-dev
+      ref: main
+    repositoryRef:
+      kind: GitRepository
+      name: infra
+      namespace: infra
+  renderers:
+  - path: access
+    type: RAW
