@@ -1,0 +1,102 @@
+# One engine provides the OpenAI-compatible API directly. No router or discovery RBAC.
+routerSpec:
+  enableRouter: false
+servingEngineSpec:
+  labels:
+    environment: null
+    release: null
+  runtimeClassName: ""
+  # Release the device before replacement on single-GPU nodes.
+  strategy:
+    type: Recreate
+  vllmApiKey:
+    secretName: vllm-auth
+    secretKey: api-key
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    fsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    runAsNonRoot: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: [ALL]
+  env:
+  - name: HOME
+    value: /tmp
+  - name: VLLM_NO_USAGE_STATS
+    value: "1"
+  - name: HF_HUB_DISABLE_TELEMETRY
+    value: "1"
+  modelSpec:
+  - name: qwen
+    replicaCount: 0
+    serviceAccountName: vllm-engine
+    repository: vllm/vllm-openai
+    tag: "v0.36.0@sha256:690e6f539ad5745f0637f6eb0aff180733778e80c3a15fbed66952b131456aa2"
+    modelURL: Qwen/Qwen2.5-0.5B-Instruct
+    modelRevision: "7ae557604adf67be50417f59c2c2f167def9a775"
+    vllmConfig:
+      dtype: half
+      maxModelLen: 4096
+      maxNumSeqs: 8
+      gpuMemoryUtilization: 0.6
+      tensorParallelSize: 1
+      extraArgs:
+      - --enforce-eager
+      - --load-format
+      - safetensors
+    shmSize: 1Gi
+    resources:
+      requests:
+        cpu: "2"
+        memory: 6Gi
+        ephemeral-storage: 3Gi
+        nvidia.com/gpu: 1
+      limits:
+        cpu: "6"
+        memory: 12Gi
+        ephemeral-storage: 8Gi
+        nvidia.com/gpu: 1
+    nodeSelectorTerms:
+    - matchExpressions:
+      - key: kubernetes.io/os
+        operator: In
+        values: [linux]
+      - key: kubernetes.io/arch
+        operator: In
+        values: [amd64]
+    tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
+
+extraObjects:
+- apiVersion: v1
+  kind: ServiceAccount
+  metadata:
+    name: vllm-engine
+    namespace: vllm
+  automountServiceAccountToken: false
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    name: vllm-clients
+    namespace: vllm
+  spec:
+    podSelector:
+      matchLabels:
+        helm-release-name: vllm
+        model: qwen
+    policyTypes: [Ingress]
+    ingress:
+    - from:
+      - podSelector:
+          matchLabels:
+            vllm-client: "true"
+      ports:
+      - protocol: TCP
+        port: 8000

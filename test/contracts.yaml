@@ -75,3 +75,9 @@ spec:
   - file: ../../setup/catalogs/devbox/devbox-device.yaml
     context: ../contexts/devbox-device.yaml
     externalDir: ../../catalogs/devbox/devbox-device
+  - file: ../../setup/catalogs/data/vllm.yaml
+    context: ../contexts/vllm.yaml
+    externalDir: ../../catalogs/data/vllm
+  - file: ../../setup/catalogs/data/vllm.yaml
+    context: ../contexts/vllm-gpu.yaml
+    externalDir: ../../catalogs/data/vllm

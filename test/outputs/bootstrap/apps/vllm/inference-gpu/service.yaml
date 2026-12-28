@@ -1,0 +1,29 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: vllm-inference-gpu
+  namespace: apps
+spec:
+
+  name: vllm
+  namespace: vllm
+  cluster: "inference-gpu"
+  syncConfig:
+    createNamespace: true
+    deleteNamespace: false
+    enforceNamespace: true
+  git:
+    folder: helm/vllm/inference-gpu
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    url: https://vllm-project.github.io/production-stack
+    chart: vllm-stack
+    release: vllm
+    version: "0.1.14"
+    ignoreCrds: true
+    valuesFiles:
+    - values.yaml
