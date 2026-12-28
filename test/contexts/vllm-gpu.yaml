@@ -1,0 +1,2 @@
+cluster: inference-gpu
+capacity: single-gpu

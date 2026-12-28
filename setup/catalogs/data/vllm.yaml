@@ -1,0 +1,51 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: vllm
+spec:
+  name: vllm
+  identifier: mgmt
+  icon: https://github.com/vllm-project.png
+  documentation: |
+    Serve a pinned Qwen2.5 0.5B model with vLLM on one NVIDIA GPU.
+    Start paused to check capacity, provision the vllm-auth Secret and verify
+    network policy support before enabling the engine in the vllm namespace.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/data/vllm
+    templates:
+    - source: service.yaml.liquid
+      destination: "bootstrap/apps/vllm/{{ context.cluster }}/service.yaml"
+      external: true
+    - source: values.yaml.liquid
+      destination: "helm/vllm/{{ context.cluster }}/values.yaml"
+      external: true
+    - source: README.md
+      destination: documentation/vllm/README.md
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: data-engineering
+  scmConnectionRef:
+    name: plural
+  title: "Configure vLLM on {{ context.cluster }}"
+  message: |
+    Add a single-model inference service on {{ context.cluster }}.
+    Check documentation/vllm/README.md for the Secret, network and GPU prerequisites.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Choose a cluster with network policy enforcement and Linux amd64 GPU nodes.
+  - name: capacity
+    type: ENUM
+    default: paused
+    values:
+    - paused
+    - single-gpu
+    documentation: |
+      Paused creates no engine Pods. Single GPU starts one replica and downloads
+      the model. Check quota and autoscaling costs before enabling it.
