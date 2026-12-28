@@ -1,0 +1,21 @@
+# Keep controller credentials out of the namespace used for compute.
+singleNamespaceInstall: true
+watchNamespace:
+- ray-jobs
+rbacEnable: true
+crNamespacedRbacEnable: true
+
+# Node monitoring and admission webhooks require broader permissions.
+webhooks:
+  enabled: false
+nodeEventForwarder:
+  enabled: false
+# The operator itself requests no GPUs.
+nodeSelector:
+  kubernetes.io/os: linux
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi

@@ -10,6 +10,12 @@ spec:
   automations:
   - file: ../../setup/catalogs/data/airbyte.yaml
     context: ../contexts/airbyte.yaml
+  - file: ../../setup/catalogs/data/kuberay.yaml
+    context: ../contexts/kuberay.yaml
+    externalDir: ../../catalogs/data/kuberay
+  - file: ../../setup/catalogs/data/kuberay.yaml
+    context: ../contexts/kuberay-fresh.yaml
+    externalDir: ../../catalogs/data/kuberay
   - file: ../../setup/catalogs/infra/cluster-fleet-setup.yaml
     context: ../contexts/cluster-fleet-aws.yaml
     externalDir: ../../catalogs/infra/cluster

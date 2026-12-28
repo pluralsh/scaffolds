@@ -1,0 +1,30 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: kuberay-ray-shared
+  namespace: apps
+spec:
+
+  name: kuberay
+  namespace: kuberay-system
+  cluster: "ray-shared"
+  syncConfig:
+    createNamespace: true
+    deleteNamespace: false
+    # The chart places the workload Role and RoleBinding in ray-jobs.
+    enforceNamespace: false
+  git:
+    folder: helm/kuberay/ray-shared
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    url: https://ray-project.github.io/kuberay-helm/
+    chart: kuberay-operator
+    release: kuberay-operator
+    version: "1.8.0"
+    ignoreCrds: true
+    valuesFiles:
+    - values.yaml
