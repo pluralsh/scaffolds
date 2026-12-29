@@ -1,0 +1,30 @@
+# Manual, one-shot example. Kept outside the deployment path.
+apiVersion: sparkoperator.k8s.io/v1beta2
+kind: SparkApplication
+metadata:
+  namespace: spark-jobs
+  name: catalog-pi
+spec:
+  type: Scala
+  mode: cluster
+  sparkVersion: "4.2.1"
+  image: docker.io/apache/spark:4.2.1
+  mainApplicationFile: local:///opt/spark/examples/jars/spark-examples.jar
+  mainClass: org.apache.spark.examples.SparkPi
+  arguments: ["4"]
+  restartPolicy:
+    type: Never
+  sparkConf:
+    spark.ui.enabled: "false"
+    spark.kubernetes.driver.request.cores: "0.5"
+    spark.kubernetes.executor.request.cores: "0.5"
+  driver:
+    serviceAccount: spark-driver
+    cores: 1
+    coreLimit: "1"
+    memory: 768m
+  executor:
+    cores: 1
+    coreLimit: "1"
+    instances: 1
+    memory: 768m

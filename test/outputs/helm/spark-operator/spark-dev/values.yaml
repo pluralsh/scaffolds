@@ -1,0 +1,31 @@
+# Cluster administrators own CRDs. Keep both installation and upgrade outside this release.
+hook:
+  upgradeCrd: false
+webhook:
+  enable: false
+spark:
+  jobNamespaces:
+  - spark-jobs
+  serviceAccount:
+    name: spark-driver
+controller:
+  defaultServiceAccount: spark-driver
+  uiService:
+    enable: false
+  uiIngress:
+    enable: false
+  leaderElection:
+    enable: true
+  nodeSelector:
+    kubernetes.io/os: linux
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+
+  replicas: 1
+
+  workers: 2
