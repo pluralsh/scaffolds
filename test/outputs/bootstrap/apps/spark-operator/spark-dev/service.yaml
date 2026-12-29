@@ -1,0 +1,31 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: spark-operator-spark-dev
+  namespace: apps
+spec:
+
+  name: spark-operator
+  cluster: "spark-dev"
+  namespace: spark-control
+  syncConfig:
+    createNamespace: true
+    deleteNamespace: false
+    # The driver account and job roles belong in spark-jobs.
+    enforceNamespace: false
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  git:
+    ref: main
+    folder: helm/spark-operator/spark-dev
+  helm:
+    url: https://kubeflow.github.io/spark-operator
+    chart: spark-operator
+    version: "2.6.1"
+    release: spark-operator
+    ignoreCrds: true
+    ignoreHooks: true
+    valuesFiles:
+    - values.yaml

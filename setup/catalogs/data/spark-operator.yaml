@@ -1,0 +1,53 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: spark-operator
+spec:
+  name: spark-operator
+  identifier: mgmt
+  icon: https://avatars.githubusercontent.com/u/33164907?s=200
+  documentation: |
+    Run Apache Spark applications in a dedicated spark-jobs namespace.
+    Before merging, provision spark-jobs and the Kubeflow 2.6.1 CRDs.
+    Choose one controller or a leader and standby with a disruption budget.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/data/spark-operator
+    templates:
+    - source: service.yaml.liquid
+      destination: bootstrap/apps/spark-operator/{{ context.cluster }}/service.yaml
+      external: true
+    - source: values.yaml.liquid
+      destination: helm/spark-operator/{{ context.cluster }}/values.yaml
+      external: true
+    - source: README.md
+      destination: documentation/spark-operator/README.md
+      external: true
+    - source: example.yaml
+      destination: documentation/spark-operator/example.yaml
+      external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: data-engineering
+  scmConnectionRef:
+    name: plural
+  title: "Install Kubeflow Spark Operator on {{ context.cluster }}"
+  message: |
+    Deploy the Spark controller to spark-control on {{ context.cluster }}.
+    Review documentation/spark-operator/README.md for namespace ownership,
+    the three required CRDs and the cluster role for reading CRD definitions.
+
+    Plural Service: mgmt/apps
+  configuration:
+  - name: cluster
+    type: CLUSTER
+    documentation: Select a Linux cluster with a dedicated spark-jobs namespace.
+  - name: profile
+    type: ENUM
+    documentation: Choose a single controller or two replicas with leader election.
+    values:
+    - single
+    - redundant
+    default: single
