@@ -1,0 +1,38 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: n8n-gcp
+  namespace: apps
+spec:
+
+  namespace: n8n
+  git:
+    folder: helm/n8n/gcp
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    version: "2.1.1"
+    chart: n8n
+    release: n8n
+    ignoreHooks: false
+    url: oci://8gears.container-registry.com/library
+    valuesFiles:
+    - n8n.yaml.liquid
+  imports:
+  - stackRef:
+      name: n8n-gcp
+      namespace: apps
+  configuration:
+    cluster: gcp
+    stackName: n8n-gcp
+    hostname: n8n-gcp.example.com
+    region: us-central1
+    cloud: gcp
+
+  clusterRef:
+    kind: Cluster
+    name: gcp
+    namespace: infra

@@ -26,6 +26,20 @@ When deploying n8n through the Plural catalog, you'll configure:
 | `region` | Cloud region for provisioning resources |
 | `resourceGroup` | (Azure only) Azure resource group |
 
+## Chart and database updates
+
+The ServiceDeployment pins the 8gears OCI chart at 2.1.1 (n8n 2.36.8).
+Review the [n8n 2.0 migration notes](https://docs.n8n.io/2-0-breaking-changes/)
+before upgrading a running instance. Back up PostgreSQL and keep the existing
+encryption key. If an older deployment used local SQLite, migrate its data
+before switching databases.
+
+Apply the stack before syncing the service. On GCP this also exports the Cloud
+SQL server CA for the encrypted private IP connection. On Azure, supply the
+resource group and use the server FQDN for TLS. Keep certificate verification
+enabled. The database password and encryption key belong in the chart's
+Secret, separate from its ConfigMap.
+
 ## Post-Deployment
 
 ### Initial Setup
