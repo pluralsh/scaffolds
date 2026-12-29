@@ -83,7 +83,7 @@ spec:
     type: STRING
     documentation: the agent-substrate chart version (oci://ghcr.io/pluralsh/charts), when substrate is on
     optional: true
-    default: "0.1.1"
+    default: "0.2.8"
   - name: existingCnpg
     type: BOOL
     documentation: |
@@ -374,4 +374,4 @@ spec:
     documentation: |
       the image the disk-prep DaemonSet runs, the agent-harness base image (it ships /devbox-disk-prep). Use the
       same version as the deployment operator, or a mirror of it.
-    default: ghcr.io/pluralsh/agent-harness-base:0.6.76
+    default: ghcr.io/pluralsh/agent-harness-base:0.6.84

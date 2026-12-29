@@ -57,7 +57,7 @@ spec:
     name: infra
     namespace: infra
   helm:
-    version: "0.1.1"
+    version: "0.2.8"
     chart: agent-substrate
     release: ate
     url: oci://ghcr.io/pluralsh/charts
@@ -105,5 +105,5 @@ spec:
     stackName: devbox-nodes-devbox-azure-pools-devbox
     pool: devbox
     diskModel: ""
-    diskPrepImage: ghcr.io/pluralsh/agent-harness-base:0.6.76
+    diskPrepImage: ghcr.io/pluralsh/agent-harness-base:0.6.84
   cluster: devbox-azure-pools

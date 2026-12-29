@@ -9,7 +9,7 @@ diskMode: local
 bootDiskSize: "250"
 minNodes: "1"
 maxNodes: "10"
-diskPrepImage: ghcr.io/pluralsh/agent-harness-base:0.6.76
+diskPrepImage: ghcr.io/pluralsh/agent-harness-base:0.6.84
 runnerName: platform
 agent: claude
 scmConnections: github, gitlab
@@ -25,5 +25,5 @@ workerMemory: 56Gi
 diskSize: "880"
 spareInstances: "2"
 substrate: true
-substrateVersion: "0.1.1"
+substrateVersion: "0.2.8"
 karpenterVersion: "1.13.0"

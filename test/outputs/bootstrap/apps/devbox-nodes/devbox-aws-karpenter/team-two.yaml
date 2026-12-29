@@ -57,5 +57,5 @@ spec:
     stackName: devbox-nodes-devbox-aws-karpenter-team-two
     pool: team-two
     diskModel: "Elastic Block Store"
-    diskPrepImage: ghcr.io/pluralsh/agent-harness-base:0.6.76
+    diskPrepImage: ghcr.io/pluralsh/agent-harness-base:0.6.84
   cluster: devbox-aws-karpenter

@@ -6,7 +6,7 @@ diskMode: network
 bootDiskSize: "250"
 minNodes: "1"
 maxNodes: "10"
-diskPrepImage: ghcr.io/pluralsh/agent-harness-base:0.6.76
+diskPrepImage: ghcr.io/pluralsh/agent-harness-base:0.6.84
 runnerName: platform
 agent: codex
 instanceCpu: "2"
@@ -15,5 +15,5 @@ instanceDisk: 20Gi
 workerCpu: "14"
 workerMemory: 56Gi
 substrate: true
-substrateVersion: "0.1.1"
+substrateVersion: "0.2.8"
 existingCnpg: true

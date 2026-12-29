@@ -92,7 +92,7 @@ the node's first boot, so CSI volumes attached later are never touched.
 With GCP/Azure `diskMode: network` there is nothing to format. `/var/lib/ate` stays on the boot disk, so size
 `bootDiskSize` for the actors you expect per node.
 
-The DaemonSet runs `/devbox-disk-prep` from the agent-harness base image (`ghcr.io/pluralsh/agent-harness-base:0.6.76`), which
+The DaemonSet runs `/devbox-disk-prep` from the agent-harness base image (`ghcr.io/pluralsh/agent-harness-base:0.6.84`), which
 already carries `mdadm`, `xfsprogs` and `util-linux`, so it needs no extra image. Keep it on the deployment
 operator's version.
 
