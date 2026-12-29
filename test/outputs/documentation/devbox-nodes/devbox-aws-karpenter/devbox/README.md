@@ -94,14 +94,14 @@ the node's first boot, so CSI volumes attached later are never touched.
 With GCP/Azure `diskMode: network` there is nothing to format. `/var/lib/ate` stays on the boot disk, so size
 `bootDiskSize` for the actors you expect per node.
 
-The DaemonSet runs `/devbox-disk-prep` from the agent-harness base image (`ghcr.io/pluralsh/agent-harness-base:0.6.76`), which
+The DaemonSet runs `/devbox-disk-prep` from the agent-harness base image (`ghcr.io/pluralsh/agent-harness-base:0.6.84`), which
 already carries `mdadm`, `xfsprogs` and `util-linux`, so it needs no extra image. Keep it on the deployment
 operator's version.
 
 ## Agent Substrate
 
 The `agent-substrate` service installs the [agent-substrate chart](https://github.com/pluralsh/console/tree/master/charts/agent-substrate)
-(`0.1.1`, release `ate`) in `ate-system`, with values in
+(`0.2.8`, release `ate`) in `ate-system`, with values in
 `helm/agent-substrate/devbox-aws-karpenter/agent-substrate.yaml.liquid`. Its devbox preset wires Substrate's egress
 and router to the deployment operator's `devbox-gateway` and makes the operator's ServiceAccount
 (`plrl-deploy-operator/deployment-operator`) a Substrate owner, so it can create atespaces. The operator mints its

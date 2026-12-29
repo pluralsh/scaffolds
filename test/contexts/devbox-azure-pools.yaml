@@ -8,7 +8,7 @@ diskMode: network
 bootDiskSize: "250"
 minNodes: "1"
 maxNodes: "10"
-diskPrepImage: ghcr.io/pluralsh/agent-harness-base:0.6.76
+diskPrepImage: ghcr.io/pluralsh/agent-harness-base:0.6.84
 runnerName: platform
 agent: opencode
 autonomy: auto
@@ -19,5 +19,5 @@ workerCpu: "14"
 workerMemory: 56Gi
 spareInstances: "1"
 substrate: true
-substrateVersion: "0.1.1"
+substrateVersion: "0.2.8"
 azureBlobPluginTag: "0.3.0"
