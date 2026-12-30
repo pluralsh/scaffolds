@@ -75,3 +75,6 @@ spec:
   - file: ../../setup/catalogs/devbox/devbox-device.yaml
     context: ../contexts/devbox-device.yaml
     externalDir: ../../catalogs/devbox/devbox-device
+  - file: ../../setup/catalogs/devops/statsd-exporter.yaml
+    context: ../contexts/statsd-exporter.yaml
+    externalDir: ../../catalogs/devops/statsd-exporter

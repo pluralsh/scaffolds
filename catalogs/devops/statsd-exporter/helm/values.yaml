@@ -1,0 +1,21 @@
+fullnameOverride: statsd-exporter
+# Counters live in memory. Splitting a client's packets across replicas would
+# give each exporter only part of the series.
+replicaCount: 1
+service:
+  type: ClusterIP
+podAnnotations:
+  k8s.grafana.com/scrape: "true"
+  # This pod also advertises TCP and UDP ingestion ports.
+  k8s.grafana.com/metrics.portName: "http"
+statsd:
+  mappingConfig: |
+    defaults:
+      ttl: 1h
+    mappings: []
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    memory: 128Mi

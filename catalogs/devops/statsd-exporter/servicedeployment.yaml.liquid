@@ -1,0 +1,26 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: statsd-exporter-{{ context.cluster }}
+  namespace: apps
+spec:
+{% if context.ai %}
+  agentId: {{ context.ai.session.agent_id }}
+{% endif %}
+  name: statsd-exporter
+  namespace: statsd-exporter
+  git:
+    folder: helm/statsd-exporter/{{ context.cluster }}
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    version: "1.1.1"
+    chart: prometheus-statsd-exporter
+    release: statsd-exporter
+    url: https://prometheus-community.github.io/helm-charts
+    valuesFiles:
+    - values.yaml
+  cluster: {{ context.cluster }}
