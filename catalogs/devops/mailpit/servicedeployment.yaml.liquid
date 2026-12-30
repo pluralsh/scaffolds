@@ -1,0 +1,26 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: mailpit-{{ context.cluster }}
+  namespace: apps
+spec:
+{% if context.ai %}
+  agentId: {{ context.ai.session.agent_id }}
+{% endif %}
+  name: mailpit
+  namespace: mailpit
+  git:
+    folder: helm/mailpit/{{ context.cluster }}
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  helm:
+    version: "0.39.2"
+    chart: mailpit
+    release: mailpit
+    url: https://jouve.github.io/charts
+    valuesFiles:
+    - values.yaml
+  cluster: {{ context.cluster }}
