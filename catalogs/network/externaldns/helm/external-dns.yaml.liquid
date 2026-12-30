@@ -1,41 +1,33 @@
-{% if context.cloud == "gcp" %}
-provider: google
-{% else %}
-provider: {{ context.cloud }}
-{% endif %}
+provider:
+  name: {% if context.cloud == "gcp" %}google{% else %}{{ context.cloud }}{% endif %}
 
-{% raw %}
-txtOwnerId: plrl-{{ cluster.handle }} # templating in the cluster handle, which is unique, to be the external-dns owner id
-{% endraw %}
+# Keep the TXT owner stable across chart updates and unique to each cluster.
+txtOwnerId: {% raw %}plrl-{{ cluster.handle }}{% endraw %}
 policy: upsert-only
-
 domainFilters:
-- {{ context.dnsZone }} 
+  - {{ context.dnsZone | to_json }}
 
-{% if context.cloud == "aws" %}
-{% raw %}
 serviceAccount:
   annotations:
-    eks.amazonaws.com/role-arn: {{ cluster.metadata.iam.external_dns }} 
-{% endraw %}
-{% endif %}
+{%- if context.cloud == "aws" %}
+    eks.amazonaws.com/role-arn: {% raw %}{{ cluster.metadata.iam.external_dns }}{% endraw %}
+{%- elsif context.cloud == "gcp" %}
+    iam.gke.io/gcp-service-account: {% raw %}{{ cluster.metadata.iam.external_dns }}{% endraw %}
+{%- elsif context.cloud == "azure" %}
+    azure.workload.identity/client-id: {% raw %}{{ cluster.metadata.iam.external_dns }}{% endraw %}
 
-{% if context.cloud == "azure" %}
-{% raw %}
-serviceAccount:
-  annotations:
-    azure.workload.identity/client-id: {{ cluster.metadata.iam.external_dns }}
-  labels:
-    azure.workload.identity/use: "true"
-{% endraw %}
-{% endif %}
-
-{% if context.cloud == "gcp" %}
-{% raw %}
-serviceAccount:
-  annotations:
-    iam.gke.io/gcp-service-account: {{ cluster.metadata.iam.external_dns }}
-  labels:
-    azure.workload.identity/use: "true"
-{% endraw %}
-{% endif %}
+# AKS selects pods for workload identity, not service accounts.
+podLabels:
+  azure.workload.identity/use: "true"
+extraVolumes:
+  - name: azure-config
+    secret:
+      secretName: {{ context.azureConfigSecret | to_json }}
+      items:
+        - key: azure.json
+          path: azure.json
+extraVolumeMounts:
+  - name: azure-config
+    mountPath: /etc/kubernetes
+    readOnly: true
+{%- endif %}

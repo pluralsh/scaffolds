@@ -1,0 +1,22 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: GlobalService
+metadata:
+  name: external-dns
+  namespace: infra
+spec:
+  distro: AKS
+  template:
+    name: external-dns
+    namespace: external-dns # note this for later
+    git:
+      ref: main
+      folder: helm
+    repositoryRef:
+      name: infra # this should point to your `plural up` repo
+      namespace: infra
+    helm:
+      version: "1.24.0"
+      chart: external-dns
+      url: https://kubernetes-sigs.github.io/external-dns/
+      valuesFiles:
+      - external-dns.yaml.liquid

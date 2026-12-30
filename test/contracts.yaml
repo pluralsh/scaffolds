@@ -75,3 +75,6 @@ spec:
   - file: ../../setup/catalogs/devbox/devbox-device.yaml
     context: ../contexts/devbox-device.yaml
     externalDir: ../../catalogs/devbox/devbox-device
+  - file: ../../setup/catalogs/network/external-dns.yaml
+    context: ../contexts/external-dns-azure.yaml
+    externalDir: ../../catalogs/network/externaldns

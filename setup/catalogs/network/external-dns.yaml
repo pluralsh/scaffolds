@@ -38,3 +38,13 @@ spec:
   - name: dnsZone
     type: STRING
     documentation: The DNS zone name for external-dns to write to.
+  - name: azureConfigSecret
+    type: STRING
+    documentation: |
+      Name of an existing Secret in the external-dns namespace on each AKS cluster.
+      Its azure.json key must configure the DNS zone and enable workload identity
+      (useWorkloadIdentityExtension). Enter the Secret name only.
+    condition:
+      field: cloud
+      operation: EQ
+      value: azure
