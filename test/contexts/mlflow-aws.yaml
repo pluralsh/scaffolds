@@ -1,0 +1,6 @@
+cluster: staging
+stackCluster: mgmt
+cloud: aws
+bucket: example-mlflow-artifacts
+hostname: models.example.org
+region: us-west-2

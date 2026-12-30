@@ -23,7 +23,7 @@ module "db" {
   engine               = "postgres"
   engine_version       = var.postgres_vsn
   family               = "postgres14"
-  major_engine_version = var.postgres_vsn 
+  major_engine_version = var.postgres_vsn
   instance_class       = var.db_instance_class
   allocated_storage    = var.db_storage
 
@@ -39,7 +39,7 @@ module "db" {
   monitoring_interval    = "30"
   monitoring_role_name   = "${substr(var.db_name, 0, 40)}-PluralRDSMonitoringRole"
   create_monitoring_role = true
-  apply_immediately      = true 
+  apply_immediately      = true
 
   multi_az = true
 

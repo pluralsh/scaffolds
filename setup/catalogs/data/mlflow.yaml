@@ -7,7 +7,7 @@ spec:
   icon: https://plural-assets.s3.us-east-2.amazonaws.com/uploads/repos/bb99f957-fdef-4b9a-8c33-e974bb392c0e/mlflow.png?v=63858028422
   identifier: mgmt
   documentation: |
-    Sets up an mlflow instance for a given cloud
+    Sets up a new MLflow 3 tracking server on AWS with PostgreSQL and S3.
   creates:
     git:
       ref: main # TODO set to main

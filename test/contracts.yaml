@@ -10,6 +10,9 @@ spec:
   automations:
   - file: ../../setup/catalogs/data/airbyte.yaml
     context: ../contexts/airbyte.yaml
+  - file: ../../setup/catalogs/data/mlflow.yaml
+    context: ../contexts/mlflow-aws.yaml
+    externalDir: ../../catalogs/data/mlflow
   - file: ../../setup/catalogs/infra/cluster-fleet-setup.yaml
     context: ../contexts/cluster-fleet-aws.yaml
     externalDir: ../../catalogs/infra/cluster

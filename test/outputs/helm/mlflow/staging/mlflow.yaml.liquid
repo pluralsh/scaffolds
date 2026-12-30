@@ -1,0 +1,55 @@
+
+# Keep the OIDC service selector and Plural sidecar injection in sync.
+extraPodLabels:
+  app.kubernetes.io/component: tracking
+  security.plural.sh/inject-oauth-sidecar: "true"
+podAnnotations:
+  security.plural.sh/oauth-env-secret: mlflow-proxy-config
+
+# Ingress belongs to the proxy, so this chart can't infer the public host.
+serverAllowedHosts:
+  - "{{ configuration.hostname }}"
+  - "localhost:*"
+  - "127.0.0.1:*"
+  - mlflow
+  - mlflow-tracking
+  - "mlflow-tracking:80"
+  - mlflow-tracking.mlflow.svc.cluster.local
+
+backendStore:
+  postgres:
+    enabled: true
+    host: "{{ imports[configuration.stackName].postgres_host }}"
+    port: 5432
+    user: mlflow
+    database: mlflow
+    password: "{{ imports[configuration.stackName].postgres_password }}"
+
+artifactRoot:
+  proxiedArtifactStorage: true
+  s3:
+    enabled: true
+    bucket: "{{ configuration.bucket }}"
+    awsAccessKeyId: "{{ imports[configuration.stackName].access_key_id }}"
+    awsSecretAccessKey: "{{ imports[configuration.stackName].secret_access_key }}"
+
+# Let the AWS SDK resolve the regional S3 endpoint.
+extraEnvVars:
+  AWS_DEFAULT_REGION: "{{ configuration.region }}"
+
+# Keep the previous in-cluster URL for existing tracking clients.
+extraDeploy:
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: mlflow-tracking
+    spec:
+      type: ClusterIP
+      ports:
+        - name: http
+          port: 80
+          targetPort: 5000
+      selector:
+        app.kubernetes.io/instance: mlflow
+        app.kubernetes.io/name: mlflow
+        app.kubernetes.io/component: tracking

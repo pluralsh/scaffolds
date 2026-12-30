@@ -1,0 +1,18 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: mlflow-raw-staging
+  namespace: apps
+spec:
+
+  namespace: mlflow
+  git:
+    folder: services/apps/mlflow
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: infra
+    namespace: infra
+  configuration:
+    hostname: models.example.org
+  cluster: staging

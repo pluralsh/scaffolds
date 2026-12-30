@@ -1,0 +1,17 @@
+
+service:
+  name: mlflow-oauth2-proxy
+  selector:
+    app.kubernetes.io/instance: mlflow
+    app.kubernetes.io/component: tracking
+    app.kubernetes.io/name: mlflow
+
+secret:
+  clientID: {{ imports[configuration.stackName].oidc_client_id }}
+  clientSecret: {{ imports[configuration.stackName].oidc_client_secret }}
+  cookieSecret: {{ imports[configuration.stackName].oidc_cookie_secret }}
+  issuer: https://oidc.plural.sh/
+  upstream: http://localhost:5000
+  name: mlflow-proxy-config
+  env:
+    OAUTH2_PROXY_UPSTREAM_TIMEOUT: '120s'
