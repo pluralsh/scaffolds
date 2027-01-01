@@ -1,0 +1,6 @@
+namespace: argo-rollouts
+replicas: 2
+metricsEnabled: true
+dashboardEnabled: true
+dashboardReadonly: true
+tags: "env=prod,tier=app"

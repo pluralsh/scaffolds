@@ -1,0 +1,70 @@
+apiVersion: deployments.plural.sh/v1alpha1
+kind: PrAutomation
+metadata:
+  name: argo-rollouts
+spec:
+  name: argo-rollouts
+  icon: https://argoproj.github.io/argo-rollouts/assets/logo.png
+  identifier: mgmt
+  documentation: |
+    Sets up Argo Rollouts as a GlobalService for progressive delivery (canary and blue-green deployments) across your clusters.
+  creates:
+    git:
+      ref: main
+      folder: catalogs/devops/argo-rollouts
+    templates:
+      - source: README.md
+        destination: "documentation/argo-rollouts/README.md"
+        external: true
+      - source: argo-rollouts.yaml
+        destination: "bootstrap/apps/argo-rollouts/argo-rollouts.yaml"
+        external: true
+      - source: helm
+        destination: helm/argo-rollouts
+        external: true
+  repositoryRef:
+    name: scaffolds
+  catalogRef:
+    name: devops
+  scmConnectionRef:
+    name: plural # you'll need to add this ScmConnection manually before this is functional
+  title: "Argo Rollouts setup"
+  message: |
+    Sets up Argo Rollouts as a GlobalService in namespace {{ context.namespace }} for progressive delivery across clusters.
+
+    Plural Service: mgmt/apps
+  configuration:
+    - name: namespace
+      type: STRING
+      default: argo-rollouts
+      documentation: Kubernetes namespace where Argo Rollouts will be installed.
+      validation:
+        regex: '^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?\z'
+    - name: replicas
+      type: INT
+      optional: true
+      default: "2"
+      documentation: Number of Argo Rollouts controller replicas to run for high availability.
+    - name: metricsEnabled
+      type: BOOL
+      optional: true
+      default: "true"
+      documentation: Expose the controller Prometheus metrics service and ServiceMonitor.
+    - name: dashboardEnabled
+      type: BOOL
+      optional: true
+      default: "false"
+      documentation: Deploy the Argo Rollouts web dashboard server alongside the controller.
+    - name: dashboardReadonly
+      type: BOOL
+      optional: true
+      default: "true"
+      documentation: Run the Argo Rollouts dashboard with a read-only ClusterRole.
+      condition:
+        field: dashboardEnabled
+        operation: EQ
+        value: "true"
+    - name: tags
+      type: STRING
+      optional: true
+      documentation: "Optional comma-separated cluster tags for the GlobalService in 'key=value,key2=value2' format."
